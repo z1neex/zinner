@@ -54,6 +54,54 @@ GMRef.trivia={i:'💡',t:'Факт или вымысел',d:'Определи, �
  b.onclick=e=>{const x=e.target.closest('[data-truth]');if(!x)return;if((x.dataset.truth==='true')===order[1])ok++;if(++r===5)done(ok*2,'Верно: '+ok+'/5');else nx()};nx();
 }};
 
+
+/* Новые мини-игры VORTEX */
+GMRef.numbertap={i:'🔟',t:'Числовой спринт',d:'Нажимай числа по порядку от 1 до 12',run(b,done){
+ let next=1,start=performance.now();const nums=Array.from({length:12},(_,i)=>i+1).sort(()=>Math.random()-.5);
+ b.innerHTML='<p class=q id=nt-status>Найди число 1</p><p class=mut>Нажимай числа по порядку как можно быстрее.</p><div class=num-grid id=nt-grid></div>';
+ const grid=$('#nt-grid',b);grid.innerHTML=nums.map(n=>'<button data-num="'+n+'">'+n+'</button>').join('');
+ grid.onclick=e=>{const x=e.target.closest('[data-num]');if(!x||x.classList.contains('done'))return;const n=+x.dataset.num;
+ if(n!==next){x.animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:160});return}
+ x.classList.add('done');next++;if(next>12){const sec=(performance.now()-start)/1000;done(Math.max(1,1000-Math.round(sec*35)),'Время: '+sec.toFixed(1)+' с');return}
+ $('#nt-status',b).textContent='Теперь найди число '+next;
+ };
+}};
+GMRef.simon={i:'🟣',t:'Повтори сигнал',d:'Запомни последовательность цветов и повтори её',run(b,done){
+ const colors=['🟣','🔵','🟢','🟠'];let round=0,seq=[],pos=0,showing=false,correct=0;
+ b.innerHTML='<p class=q id=sm-title>Раунд 1 из 5</p><p class=mut id=sm-info>Смотри на сигналы и повторяй их по порядку.</p><div class=simon-grid id=sm-grid>'+colors.map((c,i)=>'<button data-c="'+i+'">'+c+'</button>').join('')+'</div>';
+ const grid=$('#sm-grid',b),info=$('#sm-info',b),title=$('#sm-title',b);
+ const play=()=>{round++;seq=Array.from({length:round+1},()=>rnd(4));pos=0;showing=true;title.textContent='Раунд '+round+' из 5';info.textContent='Запоминай последовательность...';
+ let k=0;const flash=()=>{if(k>=seq.length){showing=false;info.textContent='Теперь повтори её!';return}const btn=$('[data-c="'+seq[k]+'"]',grid);btn.classList.add('lit');setTimeout(()=>{btn.classList.remove('lit');k++;setTimeout(flash,170)},360)};setTimeout(flash,350);
+ };
+ grid.onclick=e=>{const btn=e.target.closest('[data-c]');if(!btn||showing)return;const v=+btn.dataset.c;btn.classList.add('lit');setTimeout(()=>btn.classList.remove('lit'),140);
+ if(v!==seq[pos]){done(correct*180,'Правильных раундов: '+correct+'/5');return}
+ pos++;if(pos===seq.length){correct++;if(round===5){done(correct*180,'Все сигналы повторены!');return}info.textContent='Отлично! Следующий раунд...';setTimeout(play,650)}
+ };play();
+}};
+GMRef.quickmath={i:'🧮',t:'Математический рывок',d:'Реши 8 быстрых примеров на время',run(b,done){
+ let round=0,ok=0,answer=0;
+ b.innerHTML='<p class=mut id=qm-count>Пример 1 из 8</p><p class=q id=qm-q></p><input id=qm-a type=number inputmode=numeric placeholder="Твой ответ"><button class=btn id=qm-send>Ответить</button><p class=mut id=qm-feedback></p>';
+ const inp=$('#qm-a',b),q=$('#qm-q',b);
+ const next=()=>{const a=2+rnd(19),c=2+rnd(12),op=rnd(3);if(op===0){q.textContent=a+' + '+c;answer=a+c}else if(op===1){q.textContent=Math.max(a,c)+' − '+Math.min(a,c);answer=Math.abs(a-c)}else{q.textContent=a+' × '+c;answer=a*c}$('#qm-count',b).textContent='Пример '+(round+1)+' из 8';inp.value='';inp.focus()};
+ const send=()=>{if(inp.value.trim()==='')return;if(+inp.value===answer)ok++;round++;if(round===8){done(ok*125,'Верно: '+ok+'/8');return}$('#qm-feedback',b).textContent='';next()};
+ $('#qm-send',b).onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};next();
+}};
+GMRef.spacequiz={i:'🪐',t:'Космическая викторина',d:'Проверь знания о космосе — 6 вопросов',run(b,done){
+ const qs=[
+ ['Какая планета ближе всего к Солнцу?',['Меркурий','Марс','Земля'],0],
+ ['Как называется наша галактика?',['Андромеда','Млечный Путь','Сомбреро'],1],
+ ['У какой планеты самые заметные кольца?',['Венера','Сатурн','Меркурий'],1],
+ ['Как называется естественный спутник Земли?',['Луна','Фобос','Европа'],0],
+ ['Какая звезда находится ближе всего к Земле?',['Сириус','Полярная','Солнце'],2],
+ ['Сколько планет в Солнечной системе?',['7','8','9'],1]
+ ];
+ let i=0,ok=0;
+ b.innerHTML='<p class=mut id=sq-count>Вопрос 1 из 6</p><p class=q id=sq-q></p><div class=quiz-options id=sq-options></div>';
+ const next=()=>{const q=qs[i];$('#sq-count',b).textContent='Вопрос '+(i+1)+' из 6';$('#sq-q',b).textContent=q[0];$('#sq-options',b).innerHTML=q[1].map((v,n)=>'<button class="btn ghost" data-answer="'+n+'">'+v+'</button>').join('')};
+ $('#sq-options',b).onclick=e=>{const btn=e.target.closest('[data-answer]');if(!btn)return;if(+btn.dataset.answer===qs[i][2])ok++;i++;if(i===qs.length){done(ok*150,'Правильных ответов: '+ok+'/6');return}next()};
+ next();
+}};
+
 /* Кликер: интервалы отправляются отдельной серверной проверке */
 GMRef.clicker.run=function(b,done){
  let n=0,t=10,iv=null,last=null,intervals=[];
