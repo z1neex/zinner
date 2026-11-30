@@ -1,7 +1,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
-let P,page='home',D={},shopKind='avatar';
+let P,page='home',D={},shopKind='avatar',activeChat=null;
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
 const av=(p,s='')=>`<div class="av ${esc(p.frame||'')} ${s}">${esc(p.avatar)}</div>`;
 function modal(h){$('#mb').innerHTML=h;$('#modal').hidden=false;return $('#mb')}
@@ -15,9 +15,9 @@ const q=$('#q',b),a=$('#a',b),nx=()=>{const g=gen();ans=g[1];q.textContent=`${g[
 const sub=()=>{if(a.value==='')return;if(+a.value===ans)ok++;i++;if(i==n)return done(ok*m,`Верно: ${ok} из ${n}`);nx()};
 $('#s',b).onclick=sub;a.onkeydown=e=>e.key=='Enter'&&sub();nx()};
 const GM={
-clicker:{i:'👆',t:'Кликер',d:'Жми как можно быстрее 10 секунд',run(b,done){let n=0,t=10,iv;
+clicker:{i:'👆',t:'Кликер',d:'Жми как можно быстрее 10 секунд',run(b,done){let n=0,t=10,iv,last=0,intervals=[];
 b.innerHTML='<p>Осталось: <b id=t>10</b> с</p><button class="btn big" id=c>КЛИК!</button><p>Клики: <b id=n>0</b></p>';
-$('#c',b).onclick=e=>{n++;$('#n',b).textContent=n;if(!iv)iv=setInterval(()=>{t--;$('#t',b).textContent=t;if(t<=0){clearInterval(iv);e.target.disabled=true;done(n,`Кликов: ${n}`)}},1000)}}},
+const btn=$('#c',b);btn.onclick=()=>{const now=performance.now();if(last)intervals.push(Math.round(now-last));last=now;n++;$('#n',b).textContent=n;if(!iv)iv=setInterval(()=>{t--;$('#t',b).textContent=t;if(t<=0){clearInterval(iv);btn.disabled=true;done(n,`Кликов: ${n}`,intervals)}},1000)}}},
 reaction:{i:'⚡',t:'Реакция',d:'3 раунда: жми, когда экран станет зелёным',run(b,done){let r=0,sum=0,st,to,ms=[];
 b.innerHTML='<div class=pad id=p></div><p id=i class=mut style="margin-top:10px"></p>';const p=$('#p',b),i=$('#i',b);
 const nx=()=>{p.className='pad wait';p.textContent='Жди зелёного...';to=setTimeout(()=>{p.className='pad go';p.textContent='ЖМИ!';st=performance.now()},1000+Math.random()*2500)};
@@ -38,16 +38,20 @@ quiz(b,10,()=>{const a=1+rnd(12),c=1+rnd(12),o=rnd(3);return o==0?[`${a} + ${c}`
 seq:{i:'🔢',t:'Последовательность',d:'Продолжи ряд чисел (5 рядов)',run(b,done){
 quiz(b,5,()=>{const t=rnd(4),s=1+rnd(9),d=2+rnd(6),r=2+rnd(2);let a;
 if(t==0)a=[0,1,2,3,4,5].map(k=>s+d*k);else if(t==1)a=[0,1,2,3,4,5].map(k=>s*r**k);else if(t==2)a=[0,1,2,3,4,5].map(k=>(s+k)**2);else{a=[s,d];while(a.length<6)a.push(a[a.length-1]+a[a.length-2])}
-return[a.slice(0,5).join(', ')+', ?',a[5]]},20,done)}}};
+return[a.slice(0,5).join(', ')+', ?',a[5]]},20,done)},
+colors:{i:'🎨',t:'Цвета',d:'Выбери цвет, которым написано слово (5 раундов)',run(b,done){const cs=[['КРАСНЫЙ','#ef4444'],['СИНИЙ','#3b82f6'],['ЗЕЛЁНЫЙ','#22c55e'],['ЖЁЛТЫЙ','#eab308']];let r=0,ok=0,target;
+b.innerHTML='<p id=clue class=q></p><div class=grid id=opts></div><p id=round class=mut>Раунд 1/5</p>';const nx=()=>{const word=rnd(4),ink=rnd(4);target=ink;$('#clue',b).innerHTML=`<span style="color:${cs[ink][1]}">${cs[word][0]}</span>`;$('#round',b).textContent=`Раунд ${r+1}/5`;$('#opts',b).innerHTML=cs.map((x,i)=>`<button class="btn ghost" data-color="${i}">${x[0]}</button>`).join('')};$('#opts',b).onclick=e=>{const q=e.target.closest('[data-color]');if(!q)return;if(+q.dataset.color===target)ok++;if(++r===5)done(ok*2,`Верно: ${ok}/5`);else nx()};nx()}},
+words:{i:'🔤',t:'Собери слово',d:'Расставь буквы в правильном порядке (5 слов)',run(b,done){const ws=['КОСМОС','ПЛАНЕТА','РАКЕТА','КОМЕТА','ЗВЕЗДА','ОРБИТА'];let r=0,ok=0,target;const mix=w=>w.split('').sort(()=>Math.random()-.5).join(' ');b.innerHTML='<p id=word class=q></p><input id=guessword maxlength=12 placeholder="Введи слово"><button class=btn id=wordok>Ответить</button><p id=wordround class=mut></p>';const nx=()=>{target=ws[rnd(ws.length)];$('#word',b).textContent=mix(target);$('#guessword',b).value='';$('#wordround',b).textContent=`Слово ${r+1}/5`};const sub=()=>{if(!$('#guessword',b).value.trim())return;if($('#guessword',b).value.trim().toUpperCase()===target)ok++;if(++r===5)done(ok*2,`Собрано: ${ok}/5`);else nx()};$('#wordok',b).onclick=sub;$('#guessword',b).onkeydown=e=>e.key==='Enter'&&sub();nx()}},
+oddone:{i:'🧩',t:'Лишний предмет',d:'Найди предмет, который не подходит к остальным (5 раундов)',run(b,done){const sets=[['🐶','🐱','🐭','🚗',3],['🍎','🍐','🍌','⚽',3],['🚲','🚌','🚗','🐸',3],['🌹','🌷','🌻','🍕',3],['🎸','🥁','🎹','🧦',3]];let r=0,ok=0; b.innerHTML='<p id=oddtitle class=q>Выбери лишнее</p><div class=grid id=oddopts></div><p id=oddround class=mut></p>';const nx=()=>{const z=sets[r];$('#oddround',b).textContent=`Раунд ${r+1}/5`;$('#oddopts',b).innerHTML=z.slice(0,4).map((v,i)=>`<button class="btn ghost" data-odd="${i}" style="font-size:28px">${v}</button>`).join('')};$('#oddopts',b).onclick=e=>{const q=e.target.closest('[data-odd]');if(!q)return;if(+q.dataset.odd===sets[r][4])ok++;if(++r===5)done(ok*2,`Верно: ${ok}/5`);else nx()};nx()}}};
 function playGame(id){const g=GM[id];modal(`<h2>${g.i} ${g.t}</h2><p class=mut>${g.d}</p><div id=gb></div>`);const box=$('#gb');
-g.run(box,async(score,info)=>{box.innerHTML='<p class=mut>Сохраняю результат...</p>';
-try{const r=await API.rpc('submit_score',{g:id,score});await refresh(true);
+g.run(box,async(score,info,extra)=>{if(id==='clicker'&&(!extra||extra.length<5)){box.innerHTML='<p class=mut>Для результата нужно не менее 6 нажатий. Попробуй ещё раз.</p><button class=btn id=again>Ещё раз</button>';$('#again').onclick=()=>playGame(id);return}box.innerHTML='<p class=mut>Сохраняю результат...</p>';
+try{const r=id==='clicker'?await API.rpc('submit_clicker_result',{intervals:extra}):await API.rpc('submit_score',{g:id,score});if(r===-1){box.innerHTML='<p class=err>Подозрительно одинаковые интервалы. Кликер заблокирован на 24 часа. Остальные разделы сайта доступны.</p><button class="btn ghost" id=cl>Закрыть</button>';$('#cl').onclick=closeModal;return}await refresh(true);
 box.innerHTML=`<div class=big2>${esc(info)}</div><div>Очки: <b>${score}</b></div><div class=gain>+${r} V</div><div class=row style="justify-content:center"><button class=btn id=again>Играть ещё</button><button class="btn ghost" id=cl>Закрыть</button></div>`;
 $('#again').onclick=()=>playGame(id);$('#cl').onclick=closeModal}catch(e){box.innerHTML=`<p class=err>${esc(e.message)}</p><button class="btn ghost" id=cl>Закрыть</button>`;$('#cl').onclick=closeModal}})}
 
 /* ---------- Страницы ---------- */
 const gcards=l=>`<div class=grid>${l.filter(g=>GM[g.id]).map(g=>`<button class=gcard data-act=play data-v=${g.id}><span class=gi>${GM[g.id].i}</span><b>${GM[g.id].t}</b><small>${GM[g.id].d}</small><em>до ${g.max_reward} V</em></button>`).join('')}</div>`;
-const ACH=[['🎮','Первая игра',p=>p.stats.played>=1],['🔟','10 игр',p=>p.stats.played>=10],['💯','50 игр',p=>p.stats.played>=50],['💰','500 V на балансе',p=>p.coins>=500],['🛍️','Коллекционер (8 вещей)',p=>p.owned.length>=8],['🏅','Рекорды во всех играх',p=>Object.keys(p.stats.best).length>=6]];
+const ACH=[['🎮','Первая игра',p=>p.stats.played>=1],['🔟','10 игр',p=>p.stats.played>=10],['💯','50 игр',p=>p.stats.played>=50],['💰','500 V на балансе',p=>p.coins>=500],['🛍️','Коллекционер (8 вещей)',p=>p.owned.length>=8],['🏅','Рекорды во всех играх',p=>Object.keys(p.stats.best).length>=Object.keys(GM).length]];
 const PAGES={
 home(){const en=D.games.filter(g=>g.enabled);return `<div class=hero><div class=mut>Привет, ${esc(P.nick)} ${esc(P.badge||'')}</div><div class=v>${P.coins} V</div><div class=mut>Играй, выполняй задания, прокачивай профиль</div></div>
 <div class=stats><div class=stat><b>${P.stats.played}</b>игр</div><div class=stat><b>${P.stats.earned}</b>заработано V</div><div class=stat><b>${Object.keys(P.stats.best).length}</b>рекордов</div></div>
@@ -63,16 +67,18 @@ return `<div class="card item"><div class=pv>${pv(it)}</div><b>${esc(it.name)}</
 async quests(){const pr=await API.progress();return `<h2>📅 Задания дня</h2><p class=mut>Обновляются каждый день</p><div class=list>${D.quests.filter(q=>q.active).map(q=>{
 const x=pr.find(z=>z.quest_id==q.id)||{progress:0,claimed:false},p=Math.min(x.progress,q.target),ready=x.progress>=q.target&&!x.claimed;
 return `<div class=card><div class=row2 style="border:0;padding:0;background:none"><b>${esc(q.title)}</b><span class=v>+${q.reward} V</span></div><div class=bar><i style="width:${p/q.target*100}%"></i></div><div class=row2 style="border:0;padding:0;background:none"><span class=mut>${p} / ${q.target}</span>${x.claimed?'<span>✅ Получено</span>':`<button class="btn sm" data-act=claim data-v=${q.id} ${ready?'':'disabled'}>Забрать награду</button>`}</div></div>`}).join('')||'<p class=mut>Сегодня заданий нет.</p>'}</div>`},
+async chats(){const users=await API.chatUsers();if(!users.length)return '<h2>💬 Чаты</h2><p class=mut>Пока нет других игроков.</p>';if(!activeChat||!users.some(u=>u.id===activeChat))activeChat=users[0].id;const chosen=users.find(u=>u.id===activeChat),msgs=await API.chatMessages(activeChat);return `<h2>💬 Чаты</h2><div class=chatusers>${users.map(u=>`<button class="btn sm ${u.id===activeChat?'':'ghost'}" data-act=chatpick data-v="${u.id}">${esc(u.avatar||'🙂')} ${esc(u.nick)}</button>`).join('')}</div><div class=chatbox id=chatbox><div class=chathead>Переписка с <b>${esc(chosen.nick)}</b></div>${msgs.map(m=>`<div class="msg ${m.sender_id===P.id?'mine':''}"><b>${m.sender_id===P.id?'Вы':esc(chosen.nick)}</b><div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString('ru-RU')}</small></div>`).join('')||'<p class=mut>Сообщений пока нет. Напиши первым!</p>'}</div><div class=chatsend><input id=chatText maxlength=500 placeholder="Сообщение (до 500 символов)"><button class=btn id=chatSend>Отправить</button></div><p class=mut small>Не отправляй пароли, адреса и личные данные.</p>`},
 profile(){return `<div class=row2 style="padding:18px">${av(P,'lg')}<div><h2 style="margin:0">${esc(P.nick)} ${esc(P.badge||'')}</h2><div class=mut>${P.coins} V · ${P.owned.length} предметов</div></div></div>
 <h3>Статистика</h3><div class=stats><div class=stat><b>${P.stats.played}</b>игр</div><div class=stat><b>${P.stats.earned}</b>заработано</div><div class=stat><b>${P.coins}</b>баланс</div></div>
 <h3>Рекорды</h3><div class=grid>${Object.keys(GM).map(k=>`<div class=card>${GM[k].i} ${GM[k].t}<br><b class=v>${P.stats.best[k]||'—'}</b></div>`).join('')}</div>
 <h3>Достижения</h3><div class=grid>${ACH.map(a=>`<div class="ach ${a[2](P)?'ok':''}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div>
 <div class=row><button class="btn ghost" data-act=logout>Выйти</button></div>`}};
 const ACT={
-play:id=>playGame(id),go:p=>go(p),kind:k=>{shopKind=k;render()},
+play:id=>playGame(id),go:p=>go(p),kind:k=>{shopKind=k;render()},chatpick:id=>{activeChat=id;render()},chatrefresh:()=>render(),chatSend:()=>sendChatMessage(),
 async buy(i){await run(()=>API.rpc('buy_item',{i}),'Куплено!')},async equip(i){await run(()=>API.rpc('equip_item',{i}),'Надето')},
 async claim(q){await run(async()=>{const r=await API.rpc('claim_quest',{q});toast(`+${r} V`)})},
 async logout(){await API.signOut();location.reload()}};
+async function sendChatMessage(){const el=$('#chatText'),body=el?.value.trim();if(!body)return;try{await API.sendChat(activeChat,body);await render()}catch(e){toast(e.message,true)}}
 async function run(f,msg){try{await f();if(msg)toast(msg);await refresh()}catch(e){toast(e.message,true)}}
 
 /* ---------- Ядро ---------- */
@@ -82,7 +88,7 @@ async function refresh(noRender){const p=await API.me();if(!p||p.banned){await A
 async function render(){$$('#nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go==page));
 try{[D.games,D.quests,D.items]=await Promise.all([API.tbl('games'),API.tbl('quests'),API.tbl('items')]);$('#view').innerHTML=await PAGES[page]()}catch(e){$('#view').innerHTML=`<p class=err>${esc(e.message)}</p>`}}
 function go(p){page=p;render();scrollTo(0,0)}
-$('#view').onclick=e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act](b.dataset.v)};
+$('#view').onclick=e=>{if(e.target.id==='chatSend'){sendChatMessage();return}const b=e.target.closest('[data-act]');if(b&&!b.disabled&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.v)};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
 let busy=false;
 async function auth(reg){
