@@ -127,4 +127,14 @@ async function start(){
  go('home');
 }
 $('#mode').textContent=API.LOCAL?'Локальный прототип: данные хранятся только в этом браузере. Подключи Supabase (см. README).':'';
-start();
+start().catch(err=>{
+  console.error('VORTEX start error:',err);
+  const app=document.querySelector('#app');
+  const auth=document.querySelector('#auth');
+  if(app) app.hidden=false;
+  if(auth) auth.hidden=true;
+  const view=document.querySelector('#view');
+  if(view) view.innerHTML='<div class="card"><h2>Не удалось загрузить страницу</h2><p class="err"></p><p class="mut">Обнови страницу. Если ошибка повторится — пришли скриншот.</p></div>';
+  const msg=view?.querySelector('.err');
+  if(msg) msg.textContent=err?.message||String(err);
+});
