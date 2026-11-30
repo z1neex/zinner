@@ -1,13 +1,5 @@
 
-.chat-users{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px}
-.chatbox{height:min(52vh,480px);overflow-y:auto;background:#0b0618;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.chat-msg{max-width:85%;align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;overflow-wrap:anywhere}
-.chat-msg.mine{align-self:flex-end;border-color:var(--p)}
-.chat-msg b,.chat-msg small{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}
-.chat-msg small{margin:5px 0 0}
-.chat-send{display:flex;gap:8px;align-items:center;margin-top:10px}
-.chat-send input{margin:0;min-width:0}
-.chat-send button{flex:none}
+
 [data-theme=ocean]{--p:#0891b2;--n:#67e8f9}
 [data-theme=sunset]{--p:#f97316;--n:#facc15}
 .f-ice{box-shadow:0 0 0 3px #67e8f9,0 0 15px #0891b2}
