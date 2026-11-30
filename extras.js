@@ -59,7 +59,7 @@ GMRef.clicker.run=function(b,done){
  let n=0,t=10,iv=null,last=null,intervals=[];
  b.innerHTML='<p>Осталось: <b id=t>10</b> с</p><button class="btn big" id=c>КЛИК!</button><p>Клики: <b id=n>0</b></p>';
  const btn=$('#c',b);
- btn.onclick=()=>{if(t<=0)return;const now=performance.now();if(last!==null)intervals.push(Math.max(20,Math.min(5000,Math.round(now-last))));last=now;n++;$('#n',b).textContent=n;
+ btn.onclick=()=>{if(t<=0)return;const now=performance.now();if(last!==null)intervals.push(Math.round(now-last));last=now;n++;$('#n',b).textContent=n;
   if(!iv)iv=setInterval(()=>{t--;$('#t',b).textContent=t;if(t<=0){clearInterval(iv);btn.disabled=true;window.__vortexClickIntervals=intervals.slice();done(n,'Кликов: '+n)}},1000);
  };
 };
