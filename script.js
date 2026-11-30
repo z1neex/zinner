@@ -47,7 +47,7 @@ $('#again').onclick=()=>playGame(id);$('#cl').onclick=closeModal}catch(e){box.in
 
 /* ---------- Страницы ---------- */
 const gcards=l=>`<div class=grid>${l.filter(g=>GM[g.id]).map(g=>`<button class=gcard data-act=play data-v=${g.id}><span class=gi>${GM[g.id].i}</span><b>${GM[g.id].t}</b><small>${GM[g.id].d}</small><em>до ${g.max_reward} V</em></button>`).join('')}</div>`;
-const ACH=[['🎮','Первая игра',p=>p.stats.played>=1],['🔟','10 игр',p=>p.stats.played>=10],['💯','50 игр',p=>p.stats.played>=50],['💰','500 V на балансе',p=>p.coins>=500],['🛍️','Коллекционер (8 вещей)',p=>p.owned.length>=8],['🏅','Рекорды во всех играх',p=>Object.keys(p.stats.best).length>=6]];
+const ACH=[['🎮','Первая игра',p=>p.stats.played>=1],['🔟','10 игр',p=>p.stats.played>=10],['💯','50 игр',p=>p.stats.played>=50],['💰','500 V на балансе',p=>p.coins>=500],['🛍️','Коллекционер (8 вещей)',p=>p.owned.length>=8],['🏅','Рекорды во всех играх',p=>Object.keys(p.stats.best||{}).length>=Object.keys(GM).length]];
 const PAGES={
 home(){const en=D.games.filter(g=>g.enabled);return `<div class=hero><div class=mut>Привет, ${esc(P.nick)} ${esc(P.badge||'')}</div><div class=v>${P.coins} V</div><div class=mut>Играй, выполняй задания, прокачивай профиль</div></div>
 <div class=stats><div class=stat><b>${P.stats.played}</b>игр</div><div class=stat><b>${P.stats.earned}</b>заработано V</div><div class=stat><b>${Object.keys(P.stats.best).length}</b>рекордов</div></div>
@@ -104,7 +104,7 @@ $('#nick').onkeydown=e=>{if(e.key=='Enter')$('#pass').focus()};
 
 async function start(){
  const e=$('#aerr');
- P=await API.me();
+ try{P=await API.me()}catch(err){$('#app').hidden=true;$('#auth').hidden=false;e.textContent='Не удалось загрузить профиль: '+(err.message||'ошибка подключения');return}
  if(!P){
   $('#app').hidden=true;$('#auth').hidden=false;
   if(await API.hasSession()){
