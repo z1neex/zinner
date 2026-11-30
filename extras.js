@@ -75,7 +75,7 @@ GMRef.simon={i:'🟣',t:'Повтори сигнал',d:'Запомни посл
  };
  grid.onclick=e=>{const btn=e.target.closest('[data-c]');if(!btn||showing)return;const v=+btn.dataset.c;btn.classList.add('lit');setTimeout(()=>btn.classList.remove('lit'),140);
  if(v!==seq[pos]){done(correct*180,'Правильных раундов: '+correct+'/5');return}
- pos++;if(pos===seq.length){correct++;if(round===5){done(correct*180,'Все сигналы повторены!');return}info.textContent='Отлично! Следующий раунд...';setTimeout(play,650)}
+ pos++;if(pos===seq.length){correct++;if(round===5){done(correct*180,'Все сигналы повторены!');return}info.textContent='Отлично! Следующий раунд...';showing=true;setTimeout(play,650)}
  };play();
 }};
 GMRef.quickmath={i:'🧮',t:'Математический рывок',d:'Реши 8 быстрых примеров на время',run(b,done){
