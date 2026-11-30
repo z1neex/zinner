@@ -49,15 +49,14 @@ async rpc(n,a){try{return R[n](a)}catch(e){fail(e)}}};
 const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
 A={
 async signUp(n,p){const{data,error}=await sb.auth.signUp({email:em(n),password:p,options:{data:{nick:n}}});if(error)fail(error);if(!data.session){try{await A.signIn(n,p)}catch(e){fail({message:'Аккаунт создан, но вход не выполнен. В Supabase выключи Confirm email (Authentication → Sign In / Providers → Email)'})}}
-  // Профиль создаём сами (не полагаясь на триггер)
-  const{error:pe}=await sb.from('profiles').upsert({id:data.user.id,nick:n},{onConflict:'id'});if(pe)fail(pe);
+  // Профиль создаёт серверный auth trigger; клиенту не нужен прямой INSERT/UPSERT.
 },
 async hasSession(){const{data:{session}}=await sb.auth.getSession();return !!session},
 async signIn(n,p){const{error}=await sb.auth.signInWithPassword({email:em(n),password:p});if(error)fail(error)},
 signOut:()=>sb.auth.signOut(),
-async me(){const{data:{session}}=await sb.auth.getSession();if(!session)return null;const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();return data},
+async me(){const{data:{session},error:se}=await sb.auth.getSession();if(se)fail(se);if(!session)return null;const{data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(error)fail(error);return data||null},
 async tbl(t){const{data,error}=await sb.from(t).select('*').order('id');if(error)fail(error);return data},
-async leaders(){const{data,error}=await sb.from('profiles').select('nick,avatar,frame,badge,coins,stats').order('coins',{ascending:false}).limit(100);if(error)fail(error);return data},
+async leaders(){const{data,error}=await sb.rpc('leaderboard');if(error)fail(error);return data||[]},
 async progress(){const{data,error}=await sb.from('quest_progress').select('quest_id,progress,claimed').eq('day',today());if(error)fail(error);return data},
 async rpc(n,a){const{data,error}=await sb.rpc(n,a);if(error)fail(error);return data}};
 }
