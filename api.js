@@ -7,8 +7,8 @@ const fail=e=>{throw new Error(tr(e.message||String(e)))};
 const IT=[['av_smile','avatar','Классик','🙂',0],['av_wolf','avatar','Волк','🐺',100],['av_fox','avatar','Лис','🦊',150],['av_alien','avatar','Пришелец','👾',200],['av_robot','avatar','Робот','🤖',250],['av_dragon','avatar','Дракон','🐉',300],['av_unicorn','avatar','Единорог','🦄',400],
 ['fr_none','frame','Без рамки','',0],['fr_neon','frame','Неон','f-neon',120],['fr_gold','frame','Золото','f-gold',250],['fr_fire','frame','Огонь','f-fire',400],
 ['bd_none','badge','Без значка','',0],['bd_star','badge','Звезда','⭐',80],['bd_fire','badge','Пламя','🔥',150],['bd_gem','badge','Кристалл','💎',200],['bd_crown','badge','Корона','👑',500],
-['th_violet','theme','Фиолетовая','violet',0],['th_cyan','theme','Циан','cyan',150],['th_pink','theme','Розовая','pink',150],['th_green','theme','Зелёная','green',150]].map(([id,kind,name,value,price])=>({id,kind,name,value,price:price*2}));
-const GAMES=[['clicker','Кликер',.25,10],['reaction','Реакция',.03,10],['guess','Угадай число',.1,10],['memory','Память',.1,10],['math','Математика',.1,10],['seq','Последовательность',.1,10],['colors','Цвета',1,10],['words','Собери слово',1,10],['oddone','Лишний предмет',1,10]].map(([id,title,rate,max_reward])=>({id,title,enabled:true,rate,max_reward}));
+['th_violet','theme','Фиолетовая','violet',0],['th_cyan','theme','Циан','cyan',150],['th_pink','theme','Розовая','pink',150],['th_green','theme','Зелёная','green',150]].map(([id,kind,name,value,price])=>({id,kind,name,value,price}));
+const GAMES=[['clicker','Кликер',.5,40],['reaction','Реакция',.15,45],['guess','Угадай число',.4,40],['memory','Память',.3,40],['math','Математика',.4,40],['seq','Последовательность',.4,40]].map(([id,title,rate,max_reward])=>({id,title,enabled:true,rate,max_reward}));
 const QS=[[1,'Сыграй 3 игры','any',3,30],[2,'Сыграй в Кликер','clicker',1,15],[3,'Пройди игру на память','memory',1,20],[4,'Сыграй 2 раза в Математику','math',2,25]].map(([id,title,game,target,reward])=>({id,title,game,target,reward,active:true}));
 let A;
 if(LOCAL){
@@ -49,17 +49,15 @@ async rpc(n,a){try{return R[n](a)}catch(e){fail(e)}}};
 const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
 A={
 async signUp(n,p){const{data,error}=await sb.auth.signUp({email:em(n),password:p,options:{data:{nick:n}}});if(error)fail(error);if(!data.session){try{await A.signIn(n,p)}catch(e){fail({message:'Аккаунт создан, но вход не выполнен. В Supabase выключи Confirm email (Authentication → Sign In / Providers → Email)'})}}
-  // Профиль создаётся серверным триггером on_auth_user_created.
+  // Профиль создаём сами (не полагаясь на триггер)
+  const{error:pe}=await sb.from('profiles').upsert({id:data.user.id,nick:n},{onConflict:'id'});if(pe)fail(pe);
 },
 async hasSession(){const{data:{session}}=await sb.auth.getSession();return !!session},
 async signIn(n,p){const{error}=await sb.auth.signInWithPassword({email:em(n),password:p});if(error)fail(error)},
 signOut:()=>sb.auth.signOut(),
 async me(){const{data:{session}}=await sb.auth.getSession();if(!session)return null;const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();return data},
 async tbl(t){const{data,error}=await sb.from(t).select('*').order('id');if(error)fail(error);return data},
-async leaders(){const{data,error}=await sb.rpc('leaderboard');if(error)fail(error);return data},
-async chatUsers(){const{data,error}=await sb.rpc('chat_users');if(error)fail(error);return data},
-async chatMessages(target){const{data:{session}}=await sb.auth.getSession();if(!session)fail({message:'Нужно войти'});const me=session.user.id;const{data,error}=await sb.from('chat_messages').select('id,sender_id,recipient_id,body,created_at').or(`and(sender_id.eq.${me},recipient_id.eq.${target}),and(sender_id.eq.${target},recipient_id.eq.${me})`).order('created_at',{ascending:true}).limit(100);if(error)fail(error);return data},
-async sendChat(target,body){const{error}=await sb.rpc('send_chat_message',{to_user:target,message:body});if(error)fail(error)},
+async leaders(){const{data,error}=await sb.from('profiles').select('nick,avatar,frame,badge,coins,stats').order('coins',{ascending:false}).limit(100);if(error)fail(error);return data},
 async progress(){const{data,error}=await sb.from('quest_progress').select('quest_id,progress,claimed').eq('day',today());if(error)fail(error);return data},
 async rpc(n,a){const{data,error}=await sb.rpc(n,a);if(error)fail(error);return data}};
 }
