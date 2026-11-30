@@ -66,3 +66,14 @@ td input,td select{margin:0;padding:7px;font-size:14px;width:90px}td input[type=
 @media(min-width:900px){nav{top:58px;bottom:0;right:auto;width:180px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line)}
 nav button,nav a{flex:none;flex-direction:row;gap:12px;font-size:18px;padding:14px 20px}nav span{font-size:15px}main{margin:0 auto 0 220px;padding-bottom:30px}#toast{bottom:30px}}
 @media(prefers-reduced-motion:reduce){*,body::before{animation:none!important;transition:none!important}}
+
+.chatusers{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px}
+.chatbox{height:min(52vh,480px);overflow-y:auto;background:#0b0618;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chathead{color:var(--mut);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.msg{max-width:85%;align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;border-color:var(--p)}
+.msg b,.msg small{display:block;font-size:11px;color:var(--mut);margin-bottom:3px}
+.msg small{margin:5px 0 0}
+.chatsend{display:flex;gap:8px;align-items:center;margin-top:10px}
+.chatsend input{margin:0;min-width:0}
+.chatsend button{flex:none}
