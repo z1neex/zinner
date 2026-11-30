@@ -86,3 +86,28 @@ button:disabled{cursor:not-allowed}
   .panel{padding:18px}
   .row{gap:8px}
 }
+
+
+/* VORTEX visual refresh */
+:root{--bg:#08051b;--card:#11102b;--line:rgba(151,111,255,.22);--tx:#f7f3ff;--mut:#a79cce;--p:#9b5cff;--n:#36d8f2}
+body{background:#08051b}
+body::before{background:radial-gradient(620px 420px at 12% 8%,rgba(133,64,255,.23),transparent 70%),radial-gradient(540px 420px at 92% 55%,rgba(34,211,238,.12),transparent 72%),linear-gradient(180deg,#08051b,#09071a 65%,#070c1c)}
+header{padding:15px 22px;background:rgba(8,5,27,.88);border-bottom-color:rgba(154,106,255,.2)}
+.logo{letter-spacing:.24em;text-shadow:0 0 24px rgba(168,85,247,.25)}
+.bal{background:rgba(124,58,237,.12);border-color:rgba(167,139,250,.6)}
+main{max-width:1120px;padding:24px 26px 100px}
+.card,.stat{background:linear-gradient(145deg,rgba(25,20,54,.96),rgba(14,15,39,.96));border-color:rgba(153,116,255,.2);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+.stat{border-radius:18px;padding:18px 12px}
+.stat b{color:#7cecff;text-shadow:0 0 18px rgba(34,211,238,.2)}
+.hero{border:1px solid rgba(179,120,255,.4);background:linear-gradient(115deg,rgba(87,37,155,.42),rgba(17,20,55,.94) 58%,rgba(10,34,65,.8));box-shadow:0 20px 55px rgba(79,34,153,.2)}
+.gcard{position:relative;overflow:hidden;min-height:154px;border-radius:19px;padding:18px;background:linear-gradient(145deg,rgba(31,23,69,.98),rgba(13,20,48,.98));border-color:rgba(155,116,255,.24)}
+.gcard:after{content:"";position:absolute;width:120px;height:120px;right:-42px;top:-42px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.24),transparent 70%);pointer-events:none}
+.gcard .gi{font-size:38px;filter:drop-shadow(0 4px 12px rgba(139,92,246,.28))}
+.gcard b{font-size:16px}.gcard small{line-height:1.35;min-height:32px}.gcard em{font-weight:800}
+.gcard:hover{transform:translateY(-5px);border-color:#a78bfa;box-shadow:0 16px 35px rgba(124,58,237,.2)}
+.btn{box-shadow:0 6px 18px rgba(111,55,210,.15)}
+.panel{background:linear-gradient(145deg,#171033,#0d1734);border-color:rgba(168,85,247,.55)}
+input,select{background:rgba(6,8,27,.85)}
+.item{min-height:180px}
+@media(min-width:900px){main{margin:0 auto 0 205px;padding:28px 34px 40px;max-width:calc(100% - 205px)}nav{background:rgba(8,5,27,.94);border-right-color:rgba(154,106,255,.18)}}
+@media(max-width:520px){main{padding:14px 12px calc(90px + env(safe-area-inset-bottom))}.gcard{min-height:145px;padding:13px}.gcard .gi{font-size:32px}}
