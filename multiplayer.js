@@ -58,7 +58,7 @@ function tennisArena(mode,role,channel){
   bottom.style.left=(me==='bottom'?myX:oppX)+'%';top.style.left=(me==='top'?myX:oppX)+'%';ball.style.left=bx+'%';ball.style.top=by+'%';requestAnimationFrame(loop);
  }
  if(channel){
-  channel.on('broadcast',{event:'state'},({payload})=>{if(role===1){bx=100-payload.bx;by=100-payload.by;vx=-payload.vx;vy=-payload.vy;score=payload.score.slice().reverse();oppX=100-payload.oppX;$('#score-a',b).textContent=score[0];$('#score-b',b).textContent=score[1]}});
+  channel.on('broadcast',{event:'state'},({payload})=>{if(role===1){bx=payload.bx;by=100-payload.by;vx=payload.vx;vy=-payload.vy;score=payload.score.slice().reverse();oppX=payload.oppX;$('#score-a',b).textContent=score[0];$('#score-b',b).textContent=score[1]}});
   channel.on('broadcast',{event:'paddle'},({payload})=>{if(role===0)oppX=payload.x});
  }
  requestAnimationFrame(loop);
