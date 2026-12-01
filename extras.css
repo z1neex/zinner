@@ -34,3 +34,20 @@
 .quiz-options{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
 .quiz-options button{text-align:left}
 @media(max-width:680px){.portal-hero{grid-template-columns:1fr;padding:17px;gap:16px}.portal-art{order:-1}.portal-art img{max-height:210px;object-fit:cover}.portal-copy h1{font-size:34px}.portal-copy p{font-size:14px}.portal-pills{margin-top:12px}.section-head{margin-top:20px}}
+
+/* Ежедневная награда */
+.daily-card{margin:16px 0 20px;padding:18px;border:1px solid rgba(167,139,250,.38);border-radius:20px;background:linear-gradient(130deg,rgba(42,25,84,.82),rgba(12,25,54,.94));box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.daily-top,.daily-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.daily-top h3{margin:5px 0;font-size:19px}
+.daily-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#c4b5fd}
+.daily-bonus{flex:none;min-width:76px;text-align:center;font-size:30px;font-weight:900;color:#67e8f9;text-shadow:0 0 18px rgba(34,211,238,.3)}
+.daily-bonus small{display:block;font-size:11px;letter-spacing:.12em}
+.daily-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:16px 0}
+.daily-day{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(167,139,250,.18);border-radius:12px;background:rgba(5,8,28,.5);color:#a79cce;font-size:12px}
+.daily-day b{font-size:10px;font-weight:600}
+.daily-day strong{font-size:12px;color:#e9e3ff}
+.daily-day.done{border-color:rgba(34,211,238,.42);background:rgba(8,65,82,.22);color:#67e8f9}
+.daily-day.today{border-color:#a78bfa;box-shadow:0 0 14px rgba(139,92,246,.2)}
+.daily-bottom{flex-wrap:wrap}
+.daily-bottom .mut{font-size:12px}
+@media(max-width:520px){.daily-card{padding:13px}.daily-days{gap:4px}.daily-day{min-height:64px;border-radius:9px;font-size:10px}.daily-day b{font-size:9px}.daily-day strong{font-size:10px}.daily-top h3{font-size:17px}}
