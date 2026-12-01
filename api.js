@@ -58,6 +58,8 @@ async me(){const{data:{session},error:se}=await sb.auth.getSession();if(se)fail(
 async tbl(t){const{data,error}=await sb.from(t).select('*').order('id');if(error)fail(error);return data},
 async leaders(){const{data,error}=await sb.rpc('leaderboard');if(error)fail(error);return data||[]},
 async progress(){const{data,error}=await sb.from('quest_progress').select('quest_id,progress,claimed').eq('day',today());if(error)fail(error);return data},
+async weeklyProgress(){const wk=new Date();wk.setUTCHours(0,0,0,0);const day=(wk.getUTCDay()+6)%7;wk.setUTCDate(wk.getUTCDate()-day);const key=wk.toISOString().slice(0,10);const{data,error}=await sb.from('weekly_quest_progress').select('quest_id,progress,claimed').eq('week_start',key);if(error)fail(error);return data||[]},
+async achievements(){const{data,error}=await sb.from('user_achievements').select('achievement_id,unlocked_at').order('unlocked_at');if(error)fail(error);return data||[]},
 async rpc(n,a){const{data,error}=await sb.rpc(n,a);if(error)fail(error);return data}};
 }
 window.API=Object.assign({LOCAL},A);

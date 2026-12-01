@@ -49,11 +49,12 @@ $('#again').onclick=()=>playGame(id);$('#cl').onclick=closeModal}catch(e){box.in
 const gcards=l=>`<div class=grid>${l.filter(g=>GM[g.id]).map(g=>`<button class=gcard data-act=play data-v=${g.id}><span class=gi>${GM[g.id].i}</span><b>${GM[g.id].t}</b><small>${GM[g.id].d}</small><em>до ${g.max_reward} V</em></button>`).join('')}</div>`;
 const ACH=[['🎮','Первая игра',p=>p.stats.played>=1],['🔟','10 игр',p=>p.stats.played>=10],['💯','50 игр',p=>p.stats.played>=50],['💰','500 V на балансе',p=>p.coins>=500],['🛍️','Коллекционер (8 вещей)',p=>p.owned.length>=8],['🏅','Рекорды во всех играх',p=>Object.keys(p.stats.best||{}).length>=Object.keys(GM).length]];
 const PAGES={
-home(){const en=D.games.filter(g=>g.enabled);return `<section class=portal-hero>
+home(){const en=D.games.filter(g=>g.enabled);const rewards=[5,8,10,12,15,20,30];const today=new Date().toISOString().slice(0,10);const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);const last=P.last_daily_reward_date;const claimed=last===today;const streak=Number(P.login_streak||0);const nextDay=claimed?Math.max(1,streak):(last===yesterday?(streak>=7?1:streak+1):1);const completed=claimed?streak:(last===yesterday?(streak>=7?0:streak):0);return `<section class=portal-hero>
 <div class=portal-copy><span class=portal-kicker>✦ ТВОЯ ВСЕЛЕННАЯ ИГР</span><h1>Играй. Собирай.<br><span>Побеждай.</span></h1><p>Добро пожаловать, ${esc(P.nick)}! Запускай мини-игры, зарабатывай V-Coins, открывай редкие предметы и поднимайся в рейтинге.</p>
 <div class=portal-actions><button class=btn data-act=go data-v=games>🎮 Играть сейчас</button><button class="btn ghost" data-act=go data-v=shop>Открыть магазин</button></div>
 <div class=portal-pills><span>🎯 ${en.length} игр</span><span>💎 ${D.items.length} предметов</span><span>🏆 Общий рейтинг</span></div></div>
 <div class=portal-art><img src="assets/vortex-cover.svg" alt="VORTEX — игровой портал"></div></section>
+<section class=daily-card aria-labelledby=daily-title><div class=daily-top><div><span class=daily-kicker>✦ БОНУС ЗА ВХОД</span><h3 id=daily-title>Ежедневная награда</h3><p class=mut>Заходи каждый день — награда растёт до 7-го дня.</p></div><div class=daily-bonus>+${rewards[nextDay-1]}<small>V</small></div></div><div class=daily-days aria-label="Календарь наград на семь дней">${rewards.map((v,i)=>'<div class="daily-day '+(i<completed?'done':'')+' '+(i===nextDay-1?'today':'')+'"><b>День '+(i+1)+'</b><strong>'+v+' V</strong>'+(i<completed?'✓':'✦')+'</div>').join('')}</div><div class=daily-bottom><span class=mut>${claimed?'Сегодняшняя награда получена':'Следующая награда: день '+nextDay+' из 7'}</span><button class="btn sm" data-act=dailyClaim ${claimed?'disabled':''}>${claimed?'Получено ✓':'Забрать награду'}</button></div></section>
 <div class=stats><div class=stat><b>${P.stats.played}</b>игр сыграно</div><div class=stat><b>${P.stats.earned}</b>заработано V</div><div class=stat><b>${Object.keys(P.stats.best).length}</b>рекордов</div></div>
 <div class=section-head><h3>🔥 Популярные игры</h3><span class=game-tools>Выбирай и начинай</span></div>${gcards(en.slice(0,4))}
 <div class=row><button class="btn ghost" data-act=go data-v=games>Все игры →</button><button class="btn ghost" data-act=go data-v=quests>Задания дня</button></div>`},
@@ -75,6 +76,7 @@ profile(){return `<div class=row2 style="padding:18px">${av(P,'lg')}<div><h2 sty
 <div class=row><button class="btn ghost" data-act=logout>Выйти</button></div>`}};
 const ACT={
 play:id=>playGame(id),go:p=>go(p),kind:k=>{shopKind=k;render()},
+async dailyClaim(){try{const r=await API.rpc('claim_daily_reward',{});await refresh();toast(`+${r.reward} V · серия ${r.streak}/7`)}catch(e){toast(e.message,true)}},
 async buy(i){await run(()=>API.rpc('buy_item',{i}),'Куплено!')},async equip(i){await run(()=>API.rpc('equip_item',{i}),'Надето')},
 async claim(q){await run(async()=>{const r=await API.rpc('claim_quest',{q});toast(`+${r} V`)})},
 async logout(){await API.signOut();location.reload()}};
