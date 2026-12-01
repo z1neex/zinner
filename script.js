@@ -137,7 +137,7 @@ async function start(){
   }
   return;
  }
- if(P.banned){await API.signOut();P=null;$('#app').hidden=true;$('#auth').hidden=false;e.textContent='Аккаунт заблокирован администратором';return}
+ if(P.banned){const until=P.ban_until?new Date(P.ban_until).toLocaleString('ru-RU'):'навсегда';const reason=P.ban_reason?' Причина: '+P.ban_reason:'';await API.signOut();P=null;$('#app').hidden=true;$('#auth').hidden=false;e.textContent='Аккаунт заблокирован до '+until+'.'+reason;return}
  e.textContent='';
  $('#auth').hidden=true;$('#app').hidden=false;applyTheme();head();
  if(P.is_admin&&!$('#adm'))$('#nav').insertAdjacentHTML('beforeend','<a id=adm href="admin.html">⚙️<span>Админ</span></a>');
