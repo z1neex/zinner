@@ -73,7 +73,7 @@ PAGES.home=function(){
 };
 
 PAGES.rank=async function(){
- const L=await API.rpc('leaderboard_period',{p_period:rankPeriod});
+ const raw=await API.rpc('leaderboard_period',{p_period:rankPeriod});\n const L=raw.filter(u=>rankPeriod==='all'||Number(u.rank_score)>0);
  const labels={today:'Сегодня',week:'Неделя',all:'Всё время'};
  const score=x=>rankPeriod==='all'?x.xp_total:x.rank_score;
  return '<h2>🏆 Рейтинг</h2><p class=mut>Сравнивай результаты игроков за разные периоды.</p><div class="tabs rank-tabs">'+Object.entries(labels).map(([k,v])=>'<button class="btn sm '+(rankPeriod===k?'':'ghost')+'" data-act="rankPeriod" data-v="'+k+'">'+v+'</button>').join('')+'</div><div class=list>'+L.map((u,i)=>'<div class="row2 '+(u.nick===P.nick?'me':'')+'"><span class=pos>'+(['🥇','🥈','🥉'][i]||String(i+1))+'</span><div class="av sm '+esc(u.frame||'')+'">'+esc(u.avatar||'🙂')+'</div><div class=rank-name><b>'+esc(u.nick)+' '+esc(u.badge||'')+'</b><small>Уровень '+levelInfo(u.xp_total).level+'</small></div><span class=v>'+fmt(score(u))+' '+(rankPeriod==='all'?'XP':'XP')+'</span></div>').join('')||'<p class=mut>Пока нет результатов за этот период.</p>'+'</div>';
