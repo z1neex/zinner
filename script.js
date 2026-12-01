@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>Math.floor(Math.random()*n);
 let P,page='home',D={},shopKind='avatar';
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
-const av=(p,s='')=>`<div class="av ${esc(p.frame||'')} ${s}">${esc(p.avatar)}</div>`;
+const av=(p,s='')=>{const a=String(p.avatar||'🙂');let src='';if(a.startsWith('customdata:'))src=a.slice(11);else if(a.startsWith('custom:')){const path=a.slice(7).split('/').map(encodeURIComponent).join('/');src=(window.VORTEX_CONFIG.SUPABASE_URL||'').replace(/\/$/,'')+'/storage/v1/object/public/vortex-avatars/'+path}return '<div class="av '+esc(p.frame||'')+' '+s+'">'+(src?'<img src="'+esc(src)+'" alt="Аватар">':esc(a))+'</div>'};
 function modal(h){$('#mb').innerHTML=h;$('#modal').hidden=false;return $('#mb')}
 function closeModal(){$('#modal').hidden=true;$('#mb').innerHTML='';render()}
 $('#mx').onclick=closeModal;
@@ -64,20 +64,20 @@ return `<h2>🏆 Рейтинг</h2><p class=mut small>По заработанн
 shop(){const K={avatar:'Аватары',frame:'Рамки',badge:'Значки',theme:'Оформление'};
 const pv=it=>it.kind=='avatar'?`<div class=av>${it.value}</div>`:it.kind=='frame'?`<div class="av ${it.value}">🙂</div>`:it.kind=='badge'?`<span>${it.value||'—'}</span>`:`<div class=sw data-theme=${it.value}></div>`;
 return `<h2>🛒 Магазин</h2><div class=tabs>${Object.keys(K).map(k=>`<button class="btn ${k==shopKind?'':'ghost'} sm" data-act=kind data-v=${k}>${K[k]}</button>`).join('')}</div>
-<div class=grid>${D.items.filter(i=>i.kind==shopKind).map(it=>{const own=P.owned.includes(it.id),eq=P[it.kind]==it.value;
+${shopKind==='avatar'?`<div class="card custom-avatar-shop"><div class=pv>📷</div><b>Своя аватарка</b><p class=mut>Один раз загрузить фото из галереи или сделать новое. После использования для замены нужно купить возможность снова.</p>${P.custom_avatar_unlocked&&!P.custom_avatar_used?'<span class=v>Уже куплено · зайди в Профиль</span>':`<button class="btn sm" data-act=buyCustomAvatar>Купить · 1000 V</button>`}</div>`:''}<div class=grid>${D.items.filter(i=>i.kind==shopKind).map(it=>{const own=P.owned.includes(it.id),eq=P[it.kind]==it.value;
 return `<div class="card item"><div class=pv>${pv(it)}</div><b>${esc(it.name)}</b>${own?`<button class="btn sm ${eq?'ghost':''}" data-act=equip data-v=${it.id} ${eq?'disabled':''}>${eq?'Надето':'Надеть'}</button>`:`<button class="btn sm" data-act=buy data-v=${it.id}>Купить · ${it.price} V</button>`}</div>`}).join('')}</div>`},
 async quests(){const pr=await API.progress();return `<h2>📅 Задания дня</h2><p class=mut>Обновляются каждый день</p><div class=list>${D.quests.filter(q=>q.active).map(q=>{
 const x=pr.find(z=>z.quest_id==q.id)||{progress:0,claimed:false},p=Math.min(x.progress,q.target),ready=x.progress>=q.target&&!x.claimed;
 return `<div class=card><div class=row2 style="border:0;padding:0;background:none"><b>${esc(q.title)}</b><span class=v>+${q.reward} V</span></div><div class=bar><i style="width:${p/q.target*100}%"></i></div><div class=row2 style="border:0;padding:0;background:none"><span class=mut>${p} / ${q.target}</span>${x.claimed?'<span>✅ Получено</span>':`<button class="btn sm" data-act=claim data-v=${q.id} ${ready?'':'disabled'}>Забрать награду</button>`}</div></div>`}).join('')||'<p class=mut>Сегодня заданий нет.</p>'}</div>`},
 profile(){return `<div class=row2 style="padding:18px">${av(P,'lg')}<div><h2 style="margin:0">${esc(P.nick)} ${esc(P.badge||'')}</h2><div class=mut>${P.coins} V · ${P.owned.length} предметов</div></div></div>
-<h3>Статистика</h3><div class=stats><div class=stat><b>${P.stats.played}</b>игр</div><div class=stat><b>${P.stats.earned}</b>заработано</div><div class=stat><b>${P.coins}</b>баланс</div></div>
+${P.custom_avatar_unlocked&&!P.custom_avatar_used?`<section class="card custom-avatar-box"><h3>📷 Установить свою аватарку</h3><p class=mut>Возможность уже куплена. Выбери фото из галереи или сделай новое. После установки покупка будет использована.</p><div class=row><button class=btn data-act=chooseAvatarGallery>🖼️ Галерея</button><button class="btn ghost" data-act=chooseAvatarCamera>📸 Сделать фото</button></div><input hidden id=avatar-gallery data-custom-avatar-input type=file accept="image/jpeg,image/png,image/webp"><input hidden id=avatar-camera data-custom-avatar-input type=file accept="image/jpeg,image/png,image/webp" capture=user></section>`:P.custom_avatar_used?`<section class="card custom-avatar-box"><b>Своя аватарка уже использована</b><p class=mut>Можешь выбрать любой ранее купленный аватар. Чтобы загрузить другое фото, снова купи возможность за 1000 V в Магазине.</p></section>`:''}<h3>Статистика</h3><div class=stats><div class=stat><b>${P.stats.played}</b>игр</div><div class=stat><b>${P.stats.earned}</b>заработано</div><div class=stat><b>${P.coins}</b>баланс</div></div>
 <h3>Рекорды</h3><div class=grid>${Object.keys(GM).map(k=>`<div class=card>${GM[k].i} ${GM[k].t}<br><b class=v>${P.stats.best[k]||'—'}</b></div>`).join('')}</div>
 <h3>Достижения</h3><div class=grid>${ACH.map(a=>`<div class="ach ${a[2](P)?'ok':''}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div>
 <div class=row><button class="btn ghost" data-act=logout>Выйти</button></div>`}};
 const ACT={
 play:id=>playGame(id),go:p=>go(p),kind:k=>{shopKind=k;render()},
 async dailyClaim(){try{const r=await API.rpc('claim_daily_reward',{});await refresh();toast(`+${r.reward} V · серия ${r.streak}/7`)}catch(e){toast(e.message,true)}},
-async buy(i){await run(()=>API.rpc('buy_item',{i}),'Куплено!')},async equip(i){await run(()=>API.rpc('equip_item',{i}),'Надето')},
+async buy(i){await run(()=>API.rpc('buy_item',{i}),'Куплено!')},async buyCustomAvatar(){await run(()=>API.rpc('buy_custom_avatar',{}),'Покупка доступна! Зайди в Профиль и выбери аватар.')},chooseAvatarGallery(){const x=$('#avatar-gallery');if(x)x.click()},chooseAvatarCamera(){const x=$('#avatar-camera');if(x)x.click()},async equip(i){await run(()=>API.rpc('equip_item',{i}),'Надето')},
 async claim(q){await run(async()=>{const r=await API.rpc('claim_quest',{q});toast(`+${r} V`)})},
 async logout(){await API.signOut();location.reload()}};
 async function run(f,msg){try{await f();if(msg)toast(msg);await refresh()}catch(e){toast(e.message,true)}}
@@ -90,6 +90,23 @@ async function render(){$$('#nav [data-go]').forEach(b=>b.classList.toggle('on',
 try{[D.games,D.quests,D.items]=await Promise.all([API.tbl('games'),API.tbl('quests'),API.tbl('items')]);$('#view').innerHTML=await PAGES[page]()}catch(e){$('#view').innerHTML=`<p class=err>${esc(e.message)}</p>`}}
 function go(p){page=p;render();scrollTo(0,0)}
 $('#view').onclick=e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act](b.dataset.v)};
+async function optimizeCustomAvatar(file){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Выбери изображение JPG, PNG или WEBP.');
+ if(file.size>10*1024*1024)throw new Error('Файл слишком большой. Максимум 10 МБ.');
+ if(!window.createImageBitmap)throw new Error('Браузер не поддерживает обработку фото. Попробуй другое изображение.');
+ const bmp=await createImageBitmap(file),scale=Math.min(1,512/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(bmp,0,0,w,h);bmp.close();
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.84));
+ if(!blob)throw new Error('Не получилось обработать изображение.');
+ return new File([blob],'avatar.webp',{type:'image/webp'});
+}
+$('#view').addEventListener('change',async e=>{
+ const input=e.target.closest('[data-custom-avatar-input]');if(!input||!input.files||!input.files[0])return;
+ const file=input.files[0];input.disabled=true;
+ try{toast('Обрабатываю аватарку...');const ready=await optimizeCustomAvatar(file);await API.uploadCustomAvatar(ready);await refresh();toast('Аватар установлен!')}
+ catch(err){toast(err.message||'Не удалось загрузить аватар',true)}
+ finally{input.disabled=false;input.value=''}
+});
 $('#nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
 let busy=false;
 async function auth(reg){
