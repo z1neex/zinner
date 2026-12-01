@@ -56,13 +56,17 @@ async signUp(n,p){const{data,error}=await sb.auth.signUp({email:em(n),password:p
 async hasSession(){const{data:{session}}=await sb.auth.getSession();return !!session},
 async signIn(n,p){const{error}=await sb.auth.signInWithPassword({email:em(n),password:p});if(error)fail(error)},
 signOut:()=>sb.auth.signOut(),
-async me(){const{data:{session},error:se}=await sb.auth.getSession();if(se)fail(se);if(!session)return null;const{data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(error)fail(error);return data||null},
+async me(){const{data:{session},error:se}=await sb.auth.getSession();if(se)fail(se);if(!session)return null;const{error:ce}=await sb.rpc('clear_expired_ban');if(ce)fail(ce);const{data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(error)fail(error);return data||null},
 async tbl(t){const{data,error}=await sb.from(t).select('*').order('id');if(error)fail(error);return data},
 async leaders(){const{data,error}=await sb.rpc('leaderboard');if(error)fail(error);return data||[]},
 async progress(){const{data,error}=await sb.from('quest_progress').select('quest_id,progress,claimed').eq('day',today());if(error)fail(error);return data},
 async weeklyProgress(){const wk=new Date();wk.setUTCHours(0,0,0,0);const day=(wk.getUTCDay()+6)%7;wk.setUTCDate(wk.getUTCDate()-day);const key=wk.toISOString().slice(0,10);const{data,error}=await sb.from('weekly_quest_progress').select('quest_id,progress,claimed').eq('week_start',key);if(error)fail(error);return data||[]},
 async achievements(){const{data,error}=await sb.from('user_achievements').select('achievement_id,unlocked_at').order('unlocked_at');if(error)fail(error);return data||[]},
-async rpc(n,a){const{data,error}=await sb.rpc(n,a);if(error)fail(error);return data},
+async rpc(n,a){const{data:{user},error:ue}=await sb.auth.getUser();if(ue)fail(ue);if(user){const{data:pr,error:pe}=await sb.from('profiles').select('banned,ban_until,ban_reason').eq('id',user.id).maybeSingle();if(pe)fail(pe);if(pr&&pr.banned&&(!pr.ban_until||new Date(pr.ban_until)>new Date()))throw new Error('Аккаунт заблокирован'+(pr.ban_reason?': '+pr.ban_reason:''));}const{data,error}=await sb.rpc(n,a);if(error)fail(error);return data},
+async adminUsers(){const{data,error}=await sb.rpc('admin_list_users');if(error)fail(error);return data||[]},
+async adminGive(uid,amount){const{data,error}=await sb.rpc('admin_give_v',{p_user_id:uid,p_amount:amount});if(error)fail(error);return data},
+async adminBan(uid,minutes,reason){const{error}=await sb.rpc('admin_ban_user',{p_user_id:uid,p_minutes:minutes,p_reason:reason});if(error)fail(error);return true},
+async adminUnban(uid){const{error}=await sb.rpc('admin_unban_user',{p_user_id:uid});if(error)fail(error);return true},
 async uploadCustomAvatar(file){const{data:{user},error:ue}=await sb.auth.getUser();if(ue||!user)throw new Error('Сессия истекла. Войди снова.');const path=user.id+'/avatar.webp';const{error:up}=await sb.storage.from('vortex-avatars').upload(path,file,{contentType:'image/webp',upsert:true,cacheControl:'3600'});if(up)fail(up);const{error}=await sb.rpc('activate_custom_avatar',{p_path:path});if(error)fail(error);return true}};
 }
 window.API=Object.assign({LOCAL},A);
