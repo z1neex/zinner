@@ -47,10 +47,10 @@ function tennisArena(mode,role,channel){
  function point(w){score[w]++;$('#score-a',b).textContent=score[0];$('#score-b',b).textContent=score[1];bx=50;by=50;vx=(Math.random()>.5?1:-1)*.45;vy=w===0?.62:-.62;if(score[w]>=5)stop()}
  function loop(now){
   if(!alive||!b.isConnected)return;if(!last)last=now;const dt=Math.min(2,(now-last)/16.67);last=now;
-  if(mode==='bot')oppX+=Math.max(-1.8,Math.min(1.8,(bx-oppX)*.08*dt));
+  if(mode==='bot')oppX+=Math.max(-.8,Math.min(.8,(bx-oppX)*.025*dt));
   if(mode==='bot'||role===0){
    bx+=vx*dt;by+=vy*dt;if(bx<3||bx>97)vx*=-1;
-   if(by<8&&vy<0&&Math.abs(bx-oppX)<15){vy=Math.abs(vy);by=9}
+   if(by<8&&vy<0&&Math.abs(bx-oppX)<18){vy=Math.abs(vy);by=9}
    if(by>92&&vy>0&&Math.abs(bx-myX)<15){vy=-Math.abs(vy);by=91}
    if(by<0)point(0);if(by>100)point(1);
    if(mode==='online'&&channel)channel.send({type:'broadcast',event:'state',payload:{bx,by,vx,vy,score:score,oppX:myX}});
@@ -68,13 +68,24 @@ function footballLobby(){
  $('#fb-start',b).onclick=startFootball;
 }
 function startFootball(){
- const b=modal('<div class="mp-game-head"><div><h2>⚽ Настольный футбол</h2><p class="mut" id="fb-status">Ты против бота · до 3 голов</p></div><div class="mp-score"><span id="fb-a">0</span><i>:</i><span id="fb-b">0</span></div></div><div class="football-field" id="fb-field"><div class="fb-goal fb-goal-top"></div><div class="fb-goal fb-goal-bottom"></div><div class="fb-line"></div><div class="fb-ball" id="fb-ball">⚽</div><div class="fb-rod fb-r1"><span>🧍 🧍 🧍</span></div><div class="fb-rod fb-r2"><span>🧍 🧍 🧍</span></div><div class="fb-rod fb-r3"><span>🧍 🧍 🧍</span></div><div class="fb-rod fb-r4"><span>🧍 🧍 🧍</span></div></div><p class="mut mp-hint">Нажимай слева или справа от мяча, чтобы двигать свои планки.</p><div class="row" style="justify-content:center"><button class="btn ghost" id="fb-exit">Выйти</button></div>');
+ const b=modal('<div class="mp-game-head"><div><h2>⚽ Футбол</h2><p class="mut" id="fb-status">Ты снизу, бот сверху · до 3 голов</p></div><div class="mp-score"><span id="fb-a">0</span><i>:</i><span id="fb-b">0</span></div></div><div class="football-field" id="fb-field"><div class="fb-goal fb-goal-top"></div><div class="fb-goal fb-goal-bottom"></div><div class="fb-line"></div><div class="fb-ball" id="fb-ball">⚽</div><div class="fb-rod fb-r1"><span>🧍 🧍 🧍</span></div><div class="fb-rod fb-r2"><span>🧍 🧍 🧍</span></div><div class="fb-rod fb-r3"><span>🧍 🧍 🧍</span></div><div class="fb-rod fb-r4"><span>🧍 🧍 🧍</span></div></div><p class="mut mp-hint">Води пальцем или мышью по полю влево-вправо, чтобы двигать своих игроков. Бот специально играет не идеально.</p><div class="row" style="justify-content:center"><button class="btn ghost" id="fb-exit">Выйти</button></div>');
  $('#fb-exit',b).onclick=closeModal;
- const field=$('#fb-field',b),ball=$('#fb-ball',b),rods=$$('.fb-rod',b);let x=50,y=50,vx=.38,vy=.55,score=[0,0],pos=[50,50,50,50],alive=true,last=0;
- field.addEventListener('pointerdown',e=>{const r=field.getBoundingClientRect(),xx=(e.clientX-r.left)/r.width*100,yy=(e.clientY-r.top)/r.height*100;pos[yy>50?1:0]=Math.max(15,Math.min(85,xx))});
- function goal(w){score[w]++;$('#fb-a',b).textContent=score[0];$('#fb-b',b).textContent=score[1];x=50;y=50;vx=(Math.random()>.5?1:-1)*.4;vy=w===0?.55:-.55;if(score[w]>=3){alive=false;$('#fb-status',b).textContent=w===0?'Ты победил!':'Бот победил!'}}
- function loop(now){if(!alive||!b.isConnected)return;if(!last)last=now;const dt=Math.min(2,(now-last)/16.67);last=now;pos[2]+=Math.max(-1,Math.min(1,(x-pos[2])*.025*dt));pos[3]+=Math.max(-1,Math.min(1,(x-pos[3])*.025*dt));x+=vx*dt;y+=vy*dt;if(x<5||x>95)vx*=-1;if(y<8&&Math.abs(x-pos[2])<22){vy=Math.abs(vy);y=9}if(y>92&&Math.abs(x-pos[1])<22){vy=-Math.abs(vy);y=91}if(y<0)goal(0);if(y>100)goal(1);ball.style.left=x+'%';ball.style.top=y+'%';rods.forEach((r,i)=>r.style.left=pos[i]+'%');requestAnimationFrame(loop)}
+ const field=$('#fb-field',b),ball=$('#fb-ball',b),rods=$$('.fb-rod',b);
+ let x=50,y=50,vx=(Math.random()>.5?1:-1)*.48,vy=.55,score=[0,0],playerX=50,botX=50,alive=true,last=0;
+ const clamp=(v,a,z)=>Math.max(a,Math.min(z,v));
+ const move=e=>{if(!alive)return;const r=field.getBoundingClientRect();playerX=clamp((e.clientX-r.left)/r.width*100,12,88)};
+ field.addEventListener('pointerdown',e=>{field.setPointerCapture?.(e.pointerId);move(e)});
+ field.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')move(e)});
+ function reset(direction){x=50;y=50;vx=(Math.random()>.5?1:-1)*(.42+Math.random()*.12);vy=direction*.52}
+ function goal(w){score[w]++;$('#fb-a',b).textContent=score[0];$('#fb-b',b).textContent=score[1];if(score[w]>=3){alive=false;$('#fb-status',b).textContent=w===0?'Ты победил! 🎉':'Бот победил. Попробуй ещё раз!';return}reset(w===0?1:-1)}
+ function loop(now){if(!alive||!b.isConnected)return;if(!last)last=now;const dt=Math.min(2,(now-last)/16.67);last=now;
+ botX+=clamp((x-botX)*.022*dt,-.65*dt,.65*dt);x+=vx*dt;y+=vy*dt;
+ if(x<4){x=4;vx=Math.abs(vx)}else if(x>96){x=96;vx=-Math.abs(vx)}
+ if(y<=31&&vy<0){if(Math.abs(x-botX)<22){y=32;vy=Math.abs(vy);vx=clamp(vx+(x-botX)*.025,-.9,.9)}else{goal(0)}}
+ if(y>=69&&vy>0){if(Math.abs(x-playerX)<23){y=68;vy=-Math.abs(vy);vx=clamp(vx+(x-playerX)*.035,-.95,.95)}else{goal(1)}}
+ const centers=[botX,botX,playerX,playerX];rods.forEach((r,i)=>r.style.left=centers[i]+'%');ball.style.left=x+'%';ball.style.top=y+'%';requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
 }
+
 window.VORTEX_MULTIPLAYER=true;
 })();
