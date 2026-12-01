@@ -102,3 +102,10 @@ header{gap:12px}
  .header-right{gap:5px}
  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.custom-avatar-shop,.custom-avatar-box{margin:12px 0 16px;padding:16px;border-color:rgba(103,232,249,.3);background:linear-gradient(130deg,rgba(24,32,70,.88),rgba(13,25,43,.9))}
+.custom-avatar-shop .pv{font-size:34px;margin-bottom:8px}
+.custom-avatar-shop p,.custom-avatar-box p{font-size:13px;line-height:1.5;margin:7px 0}
+.custom-avatar-box h3{margin:0 0 6px}
+.custom-avatar-box .row{margin-top:12px}
