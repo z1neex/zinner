@@ -20,7 +20,7 @@ p.coins+=r;p.stats.played++;p.stats.earned+=r;p.stats.best[g]=Math.max(p.stats.b
 const pr=L.g('prog',{});L.g('quests',QS).filter(q=>q.active&&(q.game=='any'||q.game==g)).forEach(q=>{const k=p.id+'|'+q.id+'|'+today();(pr[k]=pr[k]||{progress:0,claimed:false}).progress++});
 L.s('prog',pr);L.s('users',u);return r},
 buy_item({i}){const[u,p]=cur(),it=IT.find(x=>x.id==i);if(!it)throw new Error('Нет товара');if(p.owned.includes(i))throw new Error('Уже куплено');if(p.coins<it.price)throw new Error('Недостаточно V');p.coins-=it.price;p.owned.push(i);L.s('users',u)},
-buy_custom_avatar(){const[u,p]=cur();if(p.custom_avatar_unlocked&&!p.custom_avatar_used)throw new Error('Покупка уже доступна — зайди в профиль');if(p.coins<1000)throw new Error('Недостаточно V');p.coins-=1000;p.custom_avatar_unlocked=true;p.custom_avatar_used=false;L.s('users',u);return 1000},
+buy_custom_avatar(){const[u,p]=cur();if(p.custom_avatar_unlocked)throw new Error('Доступ уже куплен навсегда');if(p.coins<5000)throw new Error('Недостаточно V');p.coins-=5000;p.custom_avatar_unlocked=true;p.custom_avatar_used=false;L.s('users',u);return 5000},
 equip_item({i}){const[u,p]=cur(),it=IT.find(x=>x.id==i);if(!it||!p.owned.includes(i))throw new Error('Не куплено');p[it.kind]=it.value;L.s('users',u)},
 claim_quest({q}){const[u,p]=cur(),qt=L.g('quests',QS).find(x=>x.id==q&&x.active),pr=L.g('prog',{}),o=pr[p.id+'|'+q+'|'+today()];
 if(!qt||!o||o.claimed||o.progress<qt.target)throw new Error('Задание не выполнено');o.claimed=true;p.coins+=qt.reward;L.s('prog',pr);L.s('users',u);return qt.reward},
@@ -43,7 +43,7 @@ async tbl(t){return t=='items'?IT:L.g(t,t=='games'?GAMES:QS)},
 async leaders(){return Object.values(U()).map(pub)},
 async progress(){const p=L.g('sess',null);return Object.entries(L.g('prog',{})).filter(([k])=>k.startsWith(p+'|')&&k.endsWith('|'+today())).map(([k,v])=>({quest_id:+k.split('|')[1],...v}))},
 async rpc(n,a){try{return R[n](a)}catch(e){fail(e)}},
-async uploadCustomAvatar(file){const[u,p]=cur();if(!p.custom_avatar_unlocked||p.custom_avatar_used)throw new Error('Сначала купи возможность в Магазине');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Не удалось прочитать файл'));r.readAsDataURL(file)});p.avatar='customdata:'+data;p.custom_avatar_used=true;L.s('users',u);return true}};
+async uploadCustomAvatar(file){const[u,p]=cur();if(!p.custom_avatar_unlocked)throw new Error('Сначала купи доступ в Магазине');const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Не удалось прочитать файл'));r.readAsDataURL(file)});p.avatar='customdata:'+data;L.s('users',u);return true}};
 }else{
 const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
 A={
