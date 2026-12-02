@@ -3,7 +3,7 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const cats={avatar:{title:'Аватары',icon:'🙂'},frame:{title:'Рамки',icon:'🖼️'},badge:{title:'Значки',icon:'🏅'},theme:{title:'Оформление',icon:'🎨'}};
  function preview(it){
-  if(it.kind==='avatar'){const value=String(it.value||'🙂');const key=value.startsWith('img:')?value.slice(4):'';const src=key?(window.VORTEX_AVATAR_IMAGES||{})[key]:'';return src?'<div class="shop-avatar"><img src="'+esc(src)+'" alt="'+esc(it.name||'Аватар')+'" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent=\'🙂\'"></div>':'<div class="shop-avatar">'+esc(key?'🙂':value)+'</div>';}
+  if(it.kind==='avatar'){const value=String(it.value||'🙂');const pair={'combo:ram:banana':['🐏','🍌'],'combo:bunny:bee':['🐰','🐝'],'combo:mouse:bee':['🐭','🐝'],'combo:owl:antlers':['🦉','🦌'],'combo:duck:banana':['🦆','🍌']}[value];if(pair)return '<div class="shop-avatar"><span class="avatar-combo"><i>'+pair[0]+'</i><b>'+pair[1]+'</b></span></div>';return '<div class="shop-avatar">'+esc(value.startsWith('img:')?'🙂':value)+'</div>';}
   if(it.kind==='frame')return '<div class="shop-avatar '+esc(it.value||'')+'">🙂</div>';
   if(it.kind==='badge')return '<div class="shop-badge-preview">'+(it.value?esc(it.value):'—')+'</div>';
   return '<div class="shop-theme-preview" data-theme="'+esc(it.value||'violet')+'"></div>';

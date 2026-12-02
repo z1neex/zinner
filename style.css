@@ -139,3 +139,13 @@ input,select{background:rgba(6,8,27,.85)}
 .shop-custom-card{border-color:rgba(54,216,242,.35)}.shop-custom-icon{font-size:43px;filter:drop-shadow(0 0 14px rgba(54,216,242,.35))}.shop-custom-card p{min-height:54px;color:var(--mut);font-size:11px;line-height:1.45}
 .shop-empty{grid-column:1/-1;padding:24px;text-align:center;color:var(--mut)}
 @media(max-width:520px){.shop-heading{padding:15px}.shop-heading h2{font-size:23px}.shop-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shop-preview{height:88px}.shop-card-info{padding:10px 8px}.shop-card-info h3{font-size:13px}}
+
+/* VORTEX combo avatars — drawn with native emoji, no external image files */
+.avatar-combo{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:inherit}
+.avatar-combo i,.avatar-combo b{position:absolute;font-style:normal;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.avatar-combo i{left:2px;top:5px;font-size:29px}
+.avatar-combo b{right:1px;bottom:4px;font-size:25px}
+.shop-avatar .avatar-combo i{left:2px;top:5px;font-size:31px}
+.shop-avatar .avatar-combo b{right:1px;bottom:4px;font-size:26px}
+.av .avatar-combo i{left:1px;top:4px;font-size:27px}
+.av .avatar-combo b{right:0;bottom:3px;font-size:23px}
