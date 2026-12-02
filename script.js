@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>Math.floor(Math.random()*n);
 let P,page='home',D={},shopKind='avatar';
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
-const av=(p,s='')=>{const a=String(p.avatar||'🙂');let src='';if(a.startsWith('img:'))src=(window.VORTEX_AVATAR_IMAGES||{})[a.slice(4)]||'';else if(a.startsWith('customdata:'))src=a.slice(11);else if(a.startsWith('custom:')){const path=a.slice(7).split('/').map(encodeURIComponent).join('/');src=(window.VORTEX_CONFIG.SUPABASE_URL||'').replace(/\/$/,'')+'/storage/v1/object/public/vortex-avatars/'+path}return '<div class="av '+esc(p.frame||'')+' '+s+'">'+(src?'<img src="'+esc(src)+'" alt="Аватар">':esc(a))+'</div>'};
+const av=(p,s='')=>{const a=String(p.avatar||'🙂');let src='';if(a.startsWith('img:'))src=(window.VORTEX_AVATAR_IMAGES||{})[a.slice(4)]||'';else if(a.startsWith('customdata:'))src=a.slice(11);else if(a.startsWith('custom:')){const path=a.slice(7).split('/').map(encodeURIComponent).join('/');src=(window.VORTEX_CONFIG.SUPABASE_URL||'').replace(/\/$/,'')+'/storage/v1/object/public/vortex-avatars/'+path}const fallback=a.startsWith('img:')?'🙂':a;return '<div class="av '+esc(p.frame||'')+' '+s+'">'+(src?'<img src="'+esc(src)+'" alt="Аватар" onerror="this.replaceWith(document.createTextNode(\'🙂\'))">':esc(fallback))+'</div>'};
 function modal(h){$('#mb').innerHTML=h;$('#modal').hidden=false;return $('#mb')}
 function closeModal(){$('#modal').hidden=true;$('#mb').innerHTML='';render()}
 $('#mx').onclick=closeModal;
