@@ -3,7 +3,7 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const cats={avatar:{title:'Аватары',icon:'🙂'},frame:{title:'Рамки',icon:'🖼️'},badge:{title:'Значки',icon:'🏅'},theme:{title:'Оформление',icon:'🎨'}};
  function preview(it){
-  if(it.kind==='avatar')return '<div class="shop-avatar">'+esc(it.value||'🙂')+'</div>';
+  if(it.kind==='avatar'){const src=String(it.value||'').startsWith('img:')?(window.VORTEX_AVATAR_IMAGES||{})[String(it.value).slice(4)]:'';return src?'<div class="shop-avatar"><img src="'+esc(src)+'" alt="'+esc(it.name||'Аватар')+'"></div>':'<div class="shop-avatar">'+esc(it.value||'🙂')+'</div>';}
   if(it.kind==='frame')return '<div class="shop-avatar '+esc(it.value||'')+'">🙂</div>';
   if(it.kind==='badge')return '<div class="shop-badge-preview">'+(it.value?esc(it.value):'—')+'</div>';
   return '<div class="shop-theme-preview" data-theme="'+esc(it.value||'violet')+'"></div>';
