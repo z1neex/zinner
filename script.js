@@ -61,10 +61,10 @@ home(){const en=D.games.filter(g=>g.enabled);const rewards=[5,8,10,12,15,20,30];
 games(){return `<h2>🎮 Игры</h2>${gcards(D.games.filter(g=>g.enabled))}`},
 async rank(){const L=(await API.leaders()).sort((a,b)=>b.stats.earned-a.stats.earned).slice(0,20);
 return `<h2>🏆 Рейтинг</h2><p class=mut small>По заработанным V за всё время</p><div class=list>${L.map((u,i)=>`<div class="row2 ${u.nick==P.nick?'me':''}"><span class=pos>${['🥇','🥈','🥉'][i]||i+1}</span>${av(u,'sm')}<b>${esc(u.nick)} ${esc(u.badge||'')}</b><span class=v>${u.stats.earned} V</span></div>`).join('')}</div>`},
-shop(){const K={avatar:'Аватары',frame:'Рамки',badge:'Значки',theme:'Оформление'};
+shop(){const K={avatar:'Аватары',custom:'Своя аватарка',frame:'Рамки',badge:'Значки',theme:'Оформление'};
 const pv=it=>it.kind=='avatar'?`<div class=av>${it.value}</div>`:it.kind=='frame'?`<div class="av ${it.value}">🙂</div>`:it.kind=='badge'?`<span>${it.value||'—'}</span>`:`<div class=sw data-theme=${it.value}></div>`;
 return `<h2>🛒 Магазин</h2><div class=tabs>${Object.keys(K).map(k=>`<button class="btn ${k==shopKind?'':'ghost'} sm" data-act=kind data-v=${k}>${K[k]}</button>`).join('')}</div>
-${shopKind==='avatar'?`<div class="card custom-avatar-shop"><div class=pv>📷</div><b>Своя аватарка</b><p class=mut>Один раз загрузить фото из галереи или сделать новое. После использования для замены нужно купить возможность снова.</p>${P.custom_avatar_unlocked&&!P.custom_avatar_used?'<span class=v>Уже куплено · зайди в Профиль</span>':`<button class="btn sm" data-act=buyCustomAvatar>Купить · 1000 V</button>`}</div>`:''}<div class=grid>${D.items.filter(i=>i.kind==shopKind).map(it=>{const own=P.owned.includes(it.id),eq=P[it.kind]==it.value;
+${shopKind==='custom'?`<div class="card custom-avatar-shop"><div class=pv>📷</div><b>Своя аватарка</b><p class=mut>После покупки ты сможешь один раз установить своё фото в качестве аватарки. Выбери фото в Профиле.</p>${P.custom_avatar_unlocked&&!P.custom_avatar_used?'<span class=v>Уже куплено · зайди в Профиль</span>':`<button class="btn sm" data-act=buyCustomAvatar>Купить · 1000 V</button>`}</div>`:''}<div class=grid>${D.items.filter(i=>i.kind==shopKind).map(it=>{const own=P.owned.includes(it.id),eq=P[it.kind]==it.value;
 return `<div class="card item"><div class=pv>${pv(it)}</div><b>${esc(it.name)}</b>${own?`<button class="btn sm ${eq?'ghost':''}" data-act=equip data-v=${it.id} ${eq?'disabled':''}>${eq?'Надето':'Надеть'}</button>`:`<button class="btn sm" data-act=buy data-v=${it.id}>Купить · ${it.price} V</button>`}</div>`}).join('')}</div>`},
 async quests(){const pr=await API.progress();return `<h2>📅 Задания дня</h2><p class=mut>Обновляются каждый день</p><div class=list>${D.quests.filter(q=>q.active).map(q=>{
 const x=pr.find(z=>z.quest_id==q.id)||{progress:0,claimed:false},p=Math.min(x.progress,q.target),ready=x.progress>=q.target&&!x.claimed;
@@ -77,7 +77,7 @@ ${P.custom_avatar_unlocked&&!P.custom_avatar_used?`<section class="card custom-a
 const ACT={
 play:id=>playGame(id),go:p=>go(p),kind:k=>{shopKind=k;render()},
 async dailyClaim(){try{const r=await API.rpc('claim_daily_reward',{});await refresh();toast(`+${r.reward} V · серия ${r.streak}/7`)}catch(e){toast(e.message,true)}},
-async buy(i){await run(()=>API.rpc('buy_item',{i}),'Куплено!')},async buyCustomAvatar(){await run(()=>API.rpc('buy_custom_avatar',{}),'Покупка доступна! Зайди в Профиль и выбери аватар.')},chooseAvatarGallery(){const x=$('#avatar-gallery');if(x)x.click()},chooseAvatarCamera(){const x=$('#avatar-camera');if(x)x.click()},async equip(i){await run(()=>API.rpc('equip_item',{i}),'Надето')},
+async buy(i){await run(()=>API.rpc('buy_item',{i}),'Куплено!')},async buyCustomAvatar(){await run(()=>API.rpc('buy_custom_avatar',{}),'Покупка успешна! Теперь ты можешь один раз установить собственную аватарку в Профиле.')},chooseAvatarGallery(){const x=$('#avatar-gallery');if(x)x.click()},chooseAvatarCamera(){const x=$('#avatar-camera');if(x)x.click()},async equip(i){await run(()=>API.rpc('equip_item',{i}),'Надето')},
 async claim(q){await run(async()=>{const r=await API.rpc('claim_quest',{q});toast(`+${r} V`)})},
 async logout(){await API.signOut();location.reload()}};
 async function run(f,msg){try{await f();if(msg)toast(msg);await refresh()}catch(e){toast(e.message,true)}}
