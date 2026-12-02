@@ -61,7 +61,7 @@ home(){const en=D.games.filter(g=>g.enabled);const rewards=[5,8,10,12,15,20,30];
 games(){return `<h2>🎮 Игры</h2>${gcards(D.games.filter(g=>g.enabled))}`},
 async rank(){const L=(await API.leaders()).sort((a,b)=>b.stats.earned-a.stats.earned).slice(0,20);
 return `<h2>🏆 Рейтинг</h2><p class=mut small>По заработанным V за всё время</p><div class=list>${L.map((u,i)=>`<div class="row2 ${u.nick==P.nick?'me':''}"><span class=pos>${['🥇','🥈','🥉'][i]||i+1}</span>${av(u,'sm')}<b>${esc(u.nick)} ${esc(u.badge||'')}</b><span class=v>${u.stats.earned} V</span></div>`).join('')}</div>`},
-shop(){return VortexShop.render({items:D.items,player:P,category:shopKind}),
+shop(){return VortexShop.render({items:D.items,player:P,category:shopKind})},
 async quests(){const pr=await API.progress();return `<h2>📅 Задания дня</h2><p class=mut>Обновляются каждый день</p><div class=list>${D.quests.filter(q=>q.active).map(q=>{
 const x=pr.find(z=>z.quest_id==q.id)||{progress:0,claimed:false},p=Math.min(x.progress,q.target),ready=x.progress>=q.target&&!x.claimed;
 return `<div class=card><div class=row2 style="border:0;padding:0;background:none"><b>${esc(q.title)}</b><span class=v>+${q.reward} V</span></div><div class=bar><i style="width:${p/q.target*100}%"></i></div><div class=row2 style="border:0;padding:0;background:none"><span class=mut>${p} / ${q.target}</span>${x.claimed?'<span>✅ Получено</span>':`<button class="btn sm" data-act=claim data-v=${q.id} ${ready?'':'disabled'}>Забрать награду</button>`}</div></div>`}).join('')||'<p class=mut>Сегодня заданий нет.</p>'}</div>`},
