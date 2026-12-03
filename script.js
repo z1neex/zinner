@@ -10,9 +10,9 @@ $('#mx').onclick=closeModal;
 
 /* ---------- Игры: run(контейнер, done(очки, текст)) ---------- */
 const quiz=(b,n,gen,m,done)=>{let i=0,ok=0,ans;
-b.insertAdjacentHTML('beforeend','<p id=q class=q></p><input id=a type=number inputmode=numeric placeholder="Ответ"><div class=row style="justify-content:center"><button class=btn id=s>Ответить</button></div>');
+b.insertAdjacentHTML('beforeend','<p id=q class=q></p><input id=a type=text inputmode=numeric pattern="[0-9]*" enterkeyhint=done autocomplete=off autocapitalize=off placeholder="Ответ"><div class=row style="justify-content:center"><button class=btn id=s>Ответить</button></div>');
 const q=$('#q',b),a=$('#a',b),nx=()=>{const g=gen();ans=g[1];q.textContent=`${g[0]}  (${i+1}/${n})`;a.value='';a.focus()};
-const sub=()=>{if(a.value==='')return;if(+a.value===ans)ok++;i++;if(i==n)return done(ok*m,`Верно: ${ok} из ${n}`);nx()};
+const sub=()=>{const raw=a.value.trim();if(!raw||!/^-?\\d+$/.test(raw))return;if(Number(raw)===ans)ok++;i++;if(i==n)return done(ok*m,`Верно: ${ok} из ${n}`);nx()};
 $('#s',b).onclick=sub;a.onkeydown=e=>e.key=='Enter'&&sub();nx()};
 const GM={
 clicker:{i:'👆',t:'Кликер',d:'Жми как можно быстрее 10 секунд',run(b,done){let n=0,t=10,iv;
@@ -25,8 +25,8 @@ p.onclick=()=>{if(p.classList.contains('go')){const t=Math.round(performance.now
 if(r==3){p.onclick=null;return done(sum,`Среднее: ${Math.round(ms.reduce((a,c)=>a+c)/3)} мс`)}setTimeout(nx,800)}
 else if(p.classList.contains('wait')){clearTimeout(to);i.textContent='Слишком рано! Ещё раз';nx()}};nx()}},
 guess:{i:'🎯',t:'Угадай число',d:'Число от 1 до 100, 7 попыток',run(b,done){const x=1+rnd(100);let a=0;
-b.innerHTML='<p>Загадано число от 1 до 100</p><input id=g type=number inputmode=numeric placeholder="Твой вариант"><div class=row style="justify-content:center"><button class=btn id=ok>Проверить</button></div><p id=m class=mut style="margin-top:10px"></p>';
-const g=$('#g',b),m=$('#m',b),go=()=>{const v=+g.value;if(!g.value)return;a++;if(v==x)return done((8-a)*15,`Угадано за ${a} поп.`);if(a>=7)return done(0,`Не вышло. Было ${x}`);m.textContent=(v<x?'Больше ⬆️':'Меньше ⬇️')+` · осталось попыток: ${7-a}`;g.value='';g.focus()};
+b.innerHTML='<p>Загадано число от 1 до 100</p><input id=g type=text inputmode=numeric pattern="[0-9]*" enterkeyhint=done autocomplete=off autocapitalize=off placeholder="Твой вариант"><div class=row style="justify-content:center"><button class=btn id=ok>Проверить</button></div><p id=m class=mut style="margin-top:10px"></p>';
+const g=$('#g',b),m=$('#m',b),go=()=>{const raw=g.value.trim();if(!raw||!/^-?\\d+$/.test(raw))return;const v=Number(raw);a++;if(v==x)return done((8-a)*15,`Угадано за ${a} поп.`);if(a>=7)return done(0,`Не вышло. Было ${x}`);m.textContent=(v<x?'Больше ⬆️':'Меньше ⬇️')+` · осталось попыток: ${7-a}`;g.value='';g.focus()};
 $('#ok',b).onclick=go;g.onkeydown=e=>e.key=='Enter'&&go()}},
 memory:{i:'🧠',t:'Память',d:'Найди все пары за минимум ходов',run(b,done){const e=['🔥','⚡','💎','🎯','🚀','👾','🌙','🧪'];const cs=[...e,...e].sort(()=>Math.random()-.5);let open=[],found=0,moves=0;
 b.innerHTML='<p>Ходы: <b id=mv>0</b></p><div class=mem></div>';const gr=$('.mem',b);
