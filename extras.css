@@ -122,3 +122,14 @@ header{gap:12px}
 .f-galaxy{border-color:#c4b5fd;box-shadow:0 0 0 3px #6d28d9,0 0 24px #a855f7}
 .f-solar{border-color:#fde68a;box-shadow:0 0 0 3px #f59e0b,0 0 24px #fbbf24}
 .f-void{border-color:#64748b;box-shadow:0 0 0 3px #1e1b4b,0 0 22px #312e81}
+
+/* Игра «Выбери лишнее»: отдельная адаптивная сетка, картинки строго по центру карточек */
+.odd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:360px;margin:16px auto}
+.odd-choice{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:112px;padding:12px;border:1px solid rgba(167,139,250,.34);border-radius:18px;background:linear-gradient(145deg,rgba(34,25,75,.98),rgba(12,20,48,.98));color:#fff;cursor:pointer;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+.odd-choice:hover:not(:disabled){transform:translateY(-3px);border-color:#67e8f9;box-shadow:0 8px 22px rgba(34,211,238,.13)}
+.odd-picture{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:78px;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:clamp(42px,11vw,58px);line-height:1;text-align:center}
+.odd-number{position:absolute;right:8px;bottom:7px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(5,8,26,.72);color:#b9b0d9;font-size:11px;font-weight:800}
+.odd-choice.correct{border-color:#34d399;background:rgba(16,185,129,.16);box-shadow:0 0 18px rgba(52,211,153,.2)}
+.odd-choice.wrong{border-color:#fb7185;background:rgba(244,63,94,.13)}
+.odd-choice:disabled{cursor:default;opacity:.88}
+@media(max-width:380px){.odd-grid{gap:8px}.odd-choice{min-height:96px;padding:8px;border-radius:14px}.odd-picture{font-size:42px}}
