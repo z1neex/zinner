@@ -22,39 +22,6 @@ GMRef.words={i:'🔤',t:'Собери слово',d:'Расставь буквы
  const send=()=>{const v=$('#word-answer',b).value.trim().toUpperCase().replace(/\s/g,'');if(!v)return;if(v===word)ok++;if(++r===5)done(ok*2,'Собрано: '+ok+'/5');else nx()};
  $('#word-send',b).onclick=send;$('#word-answer',b).onkeydown=e=>{if(e.key==='Enter')send()};nx();
 }};
-GMRef.oddone={i:'🧩',t:'Выбери лишнее',d:'Найди предмет, который не подходит к остальным — 5 раундов',run(b,done){
- const sets=[
- [['🍎','🍐','🍌','🚗'],3,'Три фрукта и один транспорт'],
- [['🐶','🐱','🐰','🍕'],3,'Три животных и одна еда'],
- [['🚲','🚗','🚌','🍉'],3,'Три вида транспорта и один фрукт'],
- [['🌞','⭐','🌙','🥪'],3,'Три небесных объекта и один бутерброд'],
- [['⚽','🏀','🎾','📚'],3,'Три спортивных мяча и одна книга'],
- [['🍓','🍒','🍇','🧦'],3,'Три ягоды и один предмет одежды'],
- [['🦁','🐯','🐻','✈️'],3,'Три животных и один транспорт'],
- [['🔨','🪚','🪛','🍦'],3,'Три инструмента и один десерт']
- ];
- let r=0,ok=0,used=[];
- b.innerHTML='<p class=q id=odd-q>Какой предмет здесь лишний?</p><p class=mut id=odd-hint></p><div class=odd-grid id=odd-grid></div><p class=mut id=odd-round></p>';
- const nx=()=>{
-  let available=sets.map((_,i)=>i).filter(i=>!used.includes(i));
-  if(!available.length)used=[];
-  const pick=available.length?available[rnd(available.length)]:rnd(sets.length);used.push(pick);
-  const [items,answer,hint]=sets[pick];
-  $('#odd-hint',b).textContent=hint;
-  $('#odd-round',b).textContent='Раунд '+(r+1)+'/5 · Верно: '+ok;
-  $('#odd-grid',b).innerHTML=items.map((x,i)=>'<button class="odd-choice" type="button" data-odd="'+i+'" aria-label="Вариант '+(i+1)+'"><span class="odd-picture">'+x+'</span><span class="odd-number">'+(i+1)+'</span></button>').join('');
-  $('#odd-grid',b).dataset.answer=answer;
- };
- $('#odd-grid',b).onclick=e=>{
-  const x=e.target.closest('[data-odd]');if(!x||x.disabled)return;
-  const correct=+x.dataset.odd===+e.currentTarget.dataset.answer;
-  if(correct){ok++;x.classList.add('correct')}else{x.classList.add('wrong');const right=$('[data-odd="'+e.currentTarget.dataset.answer+'"]',e.currentTarget);if(right)right.classList.add('correct')}
-  $('.odd-choice',e.currentTarget).forEach(btn=>btn.disabled=true);
-  $('#odd-round',b).textContent=(correct?'Верно!':'Не совсем!')+' Раунд '+(r+1)+'/5 · Счёт: '+ok;
-  setTimeout(()=>{if(!b.isConnected)return;if(++r===5)done(ok*2,'Верно: '+ok+'/5');else nx()},650);
- };
- nx();
-}};
 GMRef.emoji={i:'🧠',t:'Запомни эмодзи',d:'Запомни последовательность из 4 символов',run(b,done){
  const pool=['🚀','🍀','🐼','⚽','🌙','🎈','🍕','💎','🐸','⭐'];let r=0,ok=0,seq=[];
  b.innerHTML='<p class=q id=emoji-seq></p><p class=mut id=emoji-info>Запомни порядок</p><input id=emoji-answer placeholder="Введи 4 эмодзи по порядку"><button class=btn id=emoji-send>Проверить</button><p class=mut id=emoji-round></p>';
