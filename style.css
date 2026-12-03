@@ -140,3 +140,5 @@ input,select{background:rgba(6,8,27,.85)}
 .shop-empty{grid-column:1/-1;padding:24px;text-align:center;color:var(--mut)}
 @media(max-width:520px){.shop-heading{padding:15px}.shop-heading h2{font-size:23px}.shop-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shop-preview{height:88px}.shop-card-info{padding:10px 8px}.shop-card-info h3{font-size:13px}}
 
+
+#modal .panel input,#modal input{pointer-events:auto;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}.shop-old-price{font-size:11px;color:#9b8fc4;text-decoration:line-through}.sale-banner{margin-top:10px;padding:10px 14px;border:1px solid rgba(251,191,36,.55);border-radius:12px;background:linear-gradient(100deg,rgba(234,88,12,.22),rgba(234,179,8,.12));color:#fde68a;font-weight:900;letter-spacing:.04em;text-align:center}
