@@ -69,9 +69,9 @@ GMRef.simon={i:'🟣',t:'Повтори сигнал',d:'Запомни посл
 }};
 GMRef.quickmath={i:'🧮',t:'Математический рывок',d:'Реши 8 быстрых примеров на время',run(b,done){
  let round=0,ok=0,answer=0;
- b.innerHTML='<p class=mut id=qm-count>Пример 1 из 8</p><p class=q id=qm-q></p><input id=qm-a type=text inputmode=numeric pattern="[0-9]*" enterkeyhint=done autocomplete=off autocapitalize=off placeholder="Твой ответ"><button class=btn id=qm-send>Ответить</button><p class=mut id=qm-feedback></p>';
+ b.innerHTML='<p class=mut id=qm-count>Пример 1 из 8</p><p class=q id=qm-q></p><input id=qm-a type=text autocomplete=off autocapitalize=off placeholder="Твой ответ"><button class=btn id=qm-send>Ответить</button><p class=mut id=qm-feedback></p>';
  const inp=$('#qm-a',b),q=$('#qm-q',b);
- const next=()=>{const a=2+rnd(19),c=2+rnd(12),op=rnd(3);if(op===0){q.textContent=a+' + '+c;answer=a+c}else if(op===1){q.textContent=Math.max(a,c)+' − '+Math.min(a,c);answer=Math.abs(a-c)}else{q.textContent=a+' × '+c;answer=a*c}$('#qm-count',b).textContent='Пример '+(round+1)+' из 8';inp.value='';inp.focus()};
+ const next=()=>{const a=2+rnd(19),c=2+rnd(12),op=rnd(3);if(op===0){q.textContent=a+' + '+c;answer=a+c}else if(op===1){q.textContent=Math.max(a,c)+' − '+Math.min(a,c);answer=Math.abs(a-c)}else{q.textContent=a+' × '+c;answer=a*c}$('#qm-count',b).textContent='Пример '+(round+1)+' из 8';inp.value=''};
  const send=()=>{const raw=inp.value.trim();if(!raw||!Number.isInteger(Number(raw)))return;if(Number(raw)===answer)ok++;round++;if(round===8){done(ok*125,'Верно: '+ok+'/8');return}$('#qm-feedback',b).textContent='';next()};
  $('#qm-send',b).onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};next();
 }};
