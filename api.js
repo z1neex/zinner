@@ -19,7 +19,7 @@ score=Math.max(0,Math.min(1000,score|0));const r=Math.min(Math.floor(score*gm.ra
 p.coins+=r;p.stats.played++;p.stats.earned+=r;p.stats.best[g]=Math.max(p.stats.best[g]||0,score);
 const pr=L.g('prog',{});L.g('quests',QS).filter(q=>q.active&&(q.game=='any'||q.game==g)).forEach(q=>{const k=p.id+'|'+q.id+'|'+today();(pr[k]=pr[k]||{progress:0,claimed:false}).progress++});
 L.s('prog',pr);L.s('users',u);return r},
-buy_item({i}){const[u,p]=cur(),it=IT.find(x=>x.id==i);if(!it)throw new Error('Нет товара');if(p.owned.includes(i))throw new Error('Уже куплено');const price=Math.ceil(it.price*0.75);if(p.coins<price)throw new Error('Недостаточно V');p.coins-=price;p.owned.push(i);L.s('users',u)},
+buy_item({i}){const[u,p]=cur(),it=IT.find(x=>x.id==i);if(!it)throw new Error('Нет товара');if(p.owned.includes(i))throw new Error('Уже куплено');if(p.coins<it.price)throw new Error('Недостаточно V');p.coins-=it.price;p.owned.push(i);L.s('users',u)},
 buy_custom_avatar(){throw new Error('Свой аватар выдаётся только администратором')},
 equip_item({i}){const[u,p]=cur(),it=IT.find(x=>x.id==i);if(!it||!p.owned.includes(i))throw new Error('Не куплено');p[it.kind]=it.value;L.s('users',u)},
 claim_quest({q}){const[u,p]=cur(),qt=L.g('quests',QS).find(x=>x.id==q&&x.active),pr=L.g('prog',{}),o=pr[p.id+'|'+q+'|'+today()];
