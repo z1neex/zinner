@@ -142,3 +142,6 @@ input,select{background:rgba(6,8,27,.85)}
 
 
 #modal .panel input,#modal input{pointer-events:auto;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}.shop-old-price{font-size:11px;color:#9b8fc4;text-decoration:line-through}.sale-banner{margin-top:10px;padding:10px 14px;border:1px solid rgba(251,191,36,.55);border-radius:12px;background:linear-gradient(100deg,rgba(234,88,12,.22),rgba(234,179,8,.12));color:#fde68a;font-weight:900;letter-spacing:.04em;text-align:center}
+
+/* Яркое отображение скидки в магазине */
+.shop-sale-row{display:flex;align-items:center;justify-content:center;gap:8px}.shop-old-price{font-size:12px;color:#b7accf;text-decoration:line-through;text-decoration-thickness:2px}.shop-sale-tag{display:inline-flex;align-items:center;padding:3px 7px;border-radius:7px;background:#7f1d1d;color:#fecaca;font-size:11px;font-weight:900}.shop-price{font-size:15px;font-weight:900;color:#86efac}.sale-banner{font-size:14px;box-shadow:0 0 18px rgba(234,179,8,.12)}
