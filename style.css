@@ -145,6 +145,3 @@ input,select{background:rgba(6,8,27,.85)}
 
 /* Яркое отображение скидки в магазине */
 .shop-price{font-size:15px;font-weight:900;color:#86efac}.sale-banner{font-size:14px;box-shadow:0 0 18px rgba(234,179,8,.12)}
-
-/* New sale-only price labels */
-.shop-price-tag{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 4px;padding:7px 12px;border:1px solid rgba(74,222,128,.38);border-radius:10px;background:linear-gradient(100deg,rgba(22,163,74,.16),rgba(34,211,238,.10));width:100%}.shop-price-tag .shop-price{font-size:17px;font-weight:900;color:#86efac}.shop-discount{padding:3px 6px;border-radius:6px;background:#166534;color:#dcfce7;font-size:10px;font-weight:900;white-space:nowrap}
