@@ -61,7 +61,7 @@ async function refresh(){
  renderCatalog();
 }
 function renderCatalog(){
- const view=$('#view');if(!view||!view.querySelector('h2'))return;
+ const view=$('#view');if(!view||view.querySelector('h2')?.textContent.trim()!=='🎮 Игры')return;
  const old=view.querySelector('#ug-public-games');if(old)old.remove();
  if(!approved.length)return;
  const section=document.createElement('section');section.id='ug-public-games';section.innerHTML='<div class="section-head"><h3>🌟 Игры пользователей</h3><span class="game-tools">Одобрено VORTEX</span></div><div class="grid" id="ug-public-grid"></div>';
@@ -145,9 +145,9 @@ $('#ug-source').addEventListener('submit',async e=>{
  }catch(err){notify('Не удалось отправить: '+(err.message||'ошибка'))}
  finally{busy=false;button.disabled=false;button.textContent='Отправить на проверку'}
 });
-const observer=new MutationObserver(()=>{if(!$('#app')?.hidden){if(!tools.isConnected)addTools();renderCatalog()}});
-if($('#app'))observer.observe($('#app'),{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
-const viewObserver=new MutationObserver(()=>renderCatalog());if($('#view'))viewObserver.observe($('#view'),{childList:true});
+const observer=new MutationObserver(()=>{if(!$('#app')?.hidden&&!tools.isConnected)addTools()});
+if($('#app'))observer.observe($('#app'),{attributes:true,attributeFilter:['hidden']});
+const viewObserver=new MutationObserver(()=>{if(!$('#view #ug-public-games'))renderCatalog()});if($('#view'))viewObserver.observe($('#view'),{childList:true});
 sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){await syncIdentity();try{await refresh()}catch(e){console.warn('User games refresh:',e)}}});
 syncIdentity().then(()=>refresh().catch(e=>console.warn('User games unavailable:',e)));
 })();
