@@ -10,6 +10,9 @@ const statusName={pending:'На проверке',approved:'Опубликова
 const style=document.createElement('style');
 style.textContent=`
 #ug-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#ug-page-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px;padding:12px;border:1px solid rgba(139,92,246,.28);border-radius:14px;background:linear-gradient(120deg,rgba(37,22,67,.7),rgba(10,20,42,.78))}
+#ug-page-tools .btn{white-space:nowrap}
+@media(max-width:520px){#ug-page-tools{display:grid;grid-template-columns:1fr 1fr}#ug-page-tools .btn{width:100%;font-size:12px;padding:9px 7px}}
 #ug-tools .btn{white-space:nowrap}
 .ug-dialog{width:min(650px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:1px solid #7040a8;border-radius:18px;background:#10091d;color:#f5edff;padding:20px;box-shadow:0 22px 80px #000b}
 .ug-dialog::backdrop{background:#05020bdc;backdrop-filter:blur(5px)}
@@ -42,12 +45,12 @@ const listDialog=document.createElement('dialog');listDialog.className='ug-dialo
 listDialog.innerHTML='<h2 id="ug-list-title">Мои игры</h2><p id="ug-list-desc" class="mut"></p><div id="ug-list" class="ug-list"></div><div class="ug-actions"><button class="btn ghost" data-ug-close>Закрыть</button></div>';
 const playDialog=document.createElement('dialog');playDialog.className='ug-dialog';playDialog.id='ug-play-dialog';
 playDialog.innerHTML='<h2 id="ug-play-title">Игра</h2><iframe id="ug-frame" title="Пользовательская игра" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="ug-actions"><button class="btn ghost" data-ug-close>Закрыть</button></div>';
-document.body.append(tools,authDialog,listDialog,playDialog);
+document.body.append(authDialog,listDialog,playDialog);
 const open=d=>{if(!d.open)d.showModal()},close=d=>{if(d.open)d.close()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ug-close]');if(b){close(b.closest('dialog'));}});
 function notify(msg){if(typeof window.toast==='function')window.toast(msg);else alert(msg)}
 function emojiOk(s){return /\p{Extended_Pictographic}/u.test(s)}
-function addTools(){const h=$('.header-right');if(h&&!tools.isConnected)h.append(tools);tools.hidden=!me;$('#ug-admin').hidden=!me?.is_admin}
+function addTools(){tools.hidden=true;}
 async function syncIdentity(){
  try{const {data:{session}}=await sb.auth.getSession();me=session?await window.API.me():null;if(me?.banned)me=null;}
  catch(e){me=null;console.warn('User games identity:',e)}
@@ -62,6 +65,19 @@ async function refresh(){
 }
 function renderCatalog(){
  const view=$('#view');if(!view||view.querySelector('h2')?.textContent.trim()!=='🎮 Игры')return;
+ let toolbar=view.querySelector('#ug-page-tools');
+ if(!toolbar){
+  toolbar=document.createElement('div');toolbar.id='ug-page-tools';
+  const add=document.createElement('button');add.className='btn';add.type='button';add.textContent='＋ Добавить игру';
+  add.addEventListener('click',openSubmit);
+  const mineBtn=document.createElement('button');mineBtn.className='btn ghost';mineBtn.type='button';mineBtn.textContent='Мои игры';
+  mineBtn.addEventListener('click',()=>showMine().catch(e=>notify(e.message)));
+  const adminBtn=document.createElement('button');adminBtn.className='btn ghost';adminBtn.type='button';adminBtn.id='ug-page-admin';adminBtn.textContent='🛡️ Модерация';
+  adminBtn.addEventListener('click',showAdmin);
+  toolbar.append(add,mineBtn,adminBtn);
+  const heading=view.querySelector('h2');heading.insertAdjacentElement('afterend',toolbar);
+ }
+ const adminButton=toolbar.querySelector('#ug-page-admin');if(adminButton)adminButton.hidden=!me?.is_admin;
  const old=view.querySelector('#ug-public-games');if(old)old.remove();
  if(!approved.length)return;
  const section=document.createElement('section');section.id='ug-public-games';section.innerHTML='<div class="section-head"><h3>🌟 Игры пользователей</h3><span class="game-tools">Одобрено VORTEX</span></div><div class="grid" id="ug-public-grid"></div>';
@@ -124,10 +140,11 @@ async function review(id,status,note){
  if(error){notify('Не удалось сохранить решение: '+error.message);return}
  notify(status==='approved'?'Игра опубликована!':'Заявка отклонена');await refresh();await showAdmin();
 }
-$('#ug-add').onclick=()=>{
+function openSubmit(){
  if(!me){notify('Сначала войди в аккаунт VORTEX');return}
  $('#ug-details').hidden=false;$('#ug-source').hidden=true;$('#ug-details').reset();$('#ug-emoji').value='🎮';$('#ug-html').value='';$('#ug-title').textContent='Добавить игру · 1 из 2';open(authDialog);
-};
+}
+$('#ug-add').onclick=openSubmit;
 $('#ug-mine').onclick=()=>showMine().catch(e=>notify(e.message));
 $('#ug-admin').onclick=()=>showAdmin();
 $('#ug-details').addEventListener('submit',e=>{e.preventDefault();$('#ug-details').hidden=true;$('#ug-source').hidden=false;$('#ug-title').textContent='Добавить игру · 2 из 2'});
@@ -147,7 +164,7 @@ $('#ug-source').addEventListener('submit',async e=>{
 });
 const observer=new MutationObserver(()=>{if(!$('#app')?.hidden&&!tools.isConnected)addTools()});
 if($('#app'))observer.observe($('#app'),{attributes:true,attributeFilter:['hidden']});
-const viewObserver=new MutationObserver(()=>{if(!$('#view #ug-public-games'))renderCatalog()});if($('#view'))viewObserver.observe($('#view'),{childList:true});
+const viewObserver=new MutationObserver(()=>{if($('#view h2')?.textContent.trim()==='🎮 Игры'&&!$('#view #ug-page-tools'))renderCatalog()});if($('#view'))viewObserver.observe($('#view'),{childList:true});
 sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){await syncIdentity();try{await refresh()}catch(e){console.warn('User games refresh:',e)}}});
 syncIdentity().then(()=>refresh().catch(e=>console.warn('User games unavailable:',e)));
 })();
