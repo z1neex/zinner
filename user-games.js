@@ -165,6 +165,6 @@ $('#ug-source').addEventListener('submit',async e=>{
 const observer=new MutationObserver(()=>{if(!$('#app')?.hidden&&!tools.isConnected)addTools()});
 if($('#app'))observer.observe($('#app'),{attributes:true,attributeFilter:['hidden']});
 const viewObserver=new MutationObserver(()=>{if($('#view h2')?.textContent.trim()==='🎮 Игры'&&!$('#view #ug-page-tools'))renderCatalog()});if($('#view'))viewObserver.observe($('#view'),{childList:true});
-sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){await syncIdentity();try{await refresh()}catch(e){console.warn('User games refresh:',e)}}});
+sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){setTimeout(()=>{syncIdentity().then(()=>refresh()).catch(e=>console.warn('User games refresh:',e))},0)}});
 syncIdentity().then(()=>refresh().catch(e=>console.warn('User games unavailable:',e)));
 })();
