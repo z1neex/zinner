@@ -45,7 +45,7 @@ const listDialog=document.createElement('dialog');listDialog.className='ug-dialo
 listDialog.innerHTML='<h2 id="ug-list-title">Мои игры</h2><p id="ug-list-desc" class="mut"></p><div id="ug-list" class="ug-list"></div><div class="ug-actions"><button class="btn ghost" data-ug-close>Закрыть</button></div>';
 const playDialog=document.createElement('dialog');playDialog.className='ug-dialog';playDialog.id='ug-play-dialog';
 playDialog.innerHTML='<h2 id="ug-play-title">Игра</h2><iframe id="ug-frame" title="Пользовательская игра" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="ug-actions"><button class="btn ghost" data-ug-close>Закрыть</button></div>';
-document.body.append(authDialog,listDialog,playDialog);
+document.body.append(tools,authDialog,listDialog,playDialog);
 const open=d=>{if(!d.open)d.showModal()},close=d=>{if(d.open)d.close()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ug-close]');if(b){close(b.closest('dialog'));}});
 function notify(msg){if(typeof window.toast==='function')window.toast(msg);else alert(msg)}
