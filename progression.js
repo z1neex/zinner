@@ -33,7 +33,24 @@ function beep(freq=620,duration=.08){
  try{audio=audio||new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration+.02)}catch(e){}
 }
 function updateLevel(){
+ const header=$('header');
  const btn=$('#sound-toggle');
+ if(header&&window.P){
+  let panel=$('#level-head');
+  if(!panel){
+   panel=document.createElement('div');
+   panel.id='level-head';
+   panel.className='level-head';
+   panel.setAttribute('aria-label','Уровень игрока');
+   const right=$('.header-right',header);
+   header.insertBefore(panel,right||null);
+  }
+  const xp=Math.max(0,Number(P.xp_total)||0);
+  const level=levelInfo(xp);
+  panel.innerHTML='<div class="level-line"><b>УР. '+level.level+'</b><span>'+fmt(level.current)+' / '+fmt(level.need)+' XP</span></div><div class="xp-mini" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="'+level.need+'" aria-valuenow="'+level.current+'"><i style="width:'+level.percent.toFixed(1)+'%"></i></div>';
+ }else{
+  const panel=$('#level-head');if(panel)panel.remove();
+ }
  if(btn){btn.textContent=soundOn()?'🔊':'🔇';btn.setAttribute('aria-label',soundOn()?'Выключить звук':'Включить звук')}
 }
 async function checkAchievements(){
